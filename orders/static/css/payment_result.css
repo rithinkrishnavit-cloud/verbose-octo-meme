@@ -1,0 +1,133 @@
+.payment-result-container {
+    max-width: 500px;
+    margin: 60px auto;
+    padding: 0 20px;
+}
+
+.payment-result-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 50px 40px;
+    text-align: center;
+}
+
+.payment-result-card.success .result-icon {
+    color: #39845b;
+}
+
+.payment-result-card.failed .result-icon {
+    color: #c0392b;
+}
+
+.result-icon {
+    font-size: 80px;
+    margin-bottom: 20px;
+}
+
+.payment-result-card h1 {
+    font-size: 28px;
+    color: #3e3e43;
+    margin-bottom: 12px;
+}
+
+.result-message {
+    color: #888;
+    font-size: 16px;
+    line-height: 1.6;
+    margin-bottom: 30px;
+}
+
+.order-details {
+    background: #fafafa;
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.order-details h3 {
+    font-size: 18px;
+    color: #3e3e43;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+    font-size: 14px;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.detail-row:last-child {
+    border-bottom: none;
+}
+
+.detail-row span {
+    color: #666;
+}
+
+.detail-row strong {
+    color: #3e3e43;
+}
+
+.status-paid { color: #39845b; }
+.status-confirmed { color: #3e3e43; }
+.status-failed { color: #c0392b; }
+.status-cancelled { color: #c0392b; }
+
+.result-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+    display: inline-block;
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.3s;
+}
+
+.btn-primary {
+    background: #3e3e43;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #a19683;
+}
+
+.btn-secondary {
+    background: #fff;
+    color: #3e3e43;
+    border: 1px solid #3e3e43;
+}
+
+.btn-secondary:hover {
+    background: #3e3e43;
+    color: #fff;
+}
+
+@media (max-width: 480px) {
+    .payment-result-card {
+        padding: 30px 20px;
+    }
+
+    .result-actions {
+        flex-direction: column;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        width: 100%;
+    }
+}

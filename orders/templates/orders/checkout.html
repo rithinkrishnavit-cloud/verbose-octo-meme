@@ -1,0 +1,324 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Checkout</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+</head>
+
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}">
+                <re-icon icon="home6"></re-icon>
+            </a>
+            <button class="user-btn" onclick="openAccount()">
+                <re-icon icon="user2"></re-icon>
+            </button>
+            <a href="{% url 'cart' %}">
+                <re-icon icon="bag4"></re-icon>
+            </a>
+        </div>
+    </nav>
+
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <main class="checkout-container">
+        <div class="checkout-header">
+            <h1>Checkout</h1>
+            <p>Review your order and enter delivery details</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="checkout-grid">
+            <div class="checkout-form-section">
+                <form id="checkoutForm" method="POST" action="{% url 'create_order' %}">
+                    {% csrf_token %}
+                    <div class="form-row">
+                        <h2>Delivery Information</h2>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="full_name">Full Name <span class="required">*</span></label>
+                            <input type="text" id="full_name" name="full_name" required placeholder="Enter your full name">
+                        </div>
+                    </div>
+
+                    <div class="form-row two-cols">
+                        <div class="form-group">
+                            <label for="email">Email <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" required placeholder="Enter your email">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="address">Address <span class="required">*</span></label>
+                            <textarea id="address" name="address" required rows="3" placeholder="Enter your full address"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="form-row three-cols">
+                        <div class="form-group">
+                            <label for="city">City <span class="required">*</span></label>
+                            <input type="text" id="city" name="city" required placeholder="City">
+                        </div>
+                        <div class="form-group">
+                            <label for="state">State <span class="required">*</span></label>
+                            <input type="text" id="state" name="state" required placeholder="State">
+                        </div>
+                        <div class="form-group">
+                            <label for="postal_code">Postal Code <span class="required">*</span></label>
+                            <input type="text" id="postal_code" name="postal_code" required placeholder="Postal Code">
+                        </div>
+                    </div>
+
+                    <button type="submit" id="placeOrderBtn" class="place-order-btn">
+                        <span class="btn-text">Place Order & Pay ₹{{ total }}</span>
+                        <span class="btn-loading" style="display: none;">
+                            <span class="spinner"></span> Processing...
+                        </span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="checkout-summary-section">
+                <div class="order-summary">
+                    <h2>Order Summary</h2>
+
+                    <div class="summary-items">
+                        {% for item in cart_items %}
+                        <div class="summary-item">
+                            <div class="item-image">
+                                {% if item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                                {% endif %}
+                            </div>
+                            <div class="item-details">
+                                <h4>{{ item.product.name }}</h4>
+                                <p class="item-category">{{ item.product.category }}</p>
+                                <p class="item-price">₹{{ item.product.price }}</p>
+                            </div>
+                            <div class="item-quantity">
+                                <span>Qty: {{ item.quantity }}</span>
+                                <span class="item-subtotal">₹{{ item.product.price|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <div class="summary-totals">
+                        <div class="total-row">
+                            <span>Subtotal</span>
+                            <span>₹{{ total }}</span>
+                        </div>
+                        <div class="total-row">
+                            <span>Shipping</span>
+                            <span>Free</span>
+                        </div>
+                        <div class="total-row grand-total">
+                            <span>Total</span>
+                            <span>₹{{ total }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('placeOrderBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoading = btn.querySelector('.btn-loading');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline-flex';
+
+            const formData = new FormData(this);
+
+            fetch('{% url "create_order" %}', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                const options = {
+                    key: data.razorpay_key_id,
+                    amount: data.amount,
+                    currency: data.currency,
+                    name: 'LOGO.',
+                    description: 'Order #' + data.order_number,
+                    order_id: data.razorpay_order_id,
+                    handler: function(response) {
+                        verifyPayment(response);
+                    },
+                    prefill: {
+                        name: formData.get('full_name'),
+                        email: formData.get('email'),
+                        contact: formData.get('phone')
+                    },
+                    notes: {
+                        order_number: data.order_number
+                    },
+                    theme: {
+                        color: '#3e3e43'
+                    },
+                    modal: {
+                        ondismiss: function() {
+                            resetButton();
+                        }
+                    }
+                };
+
+                const rzp = new Razorpay(options);
+                rzp.open();
+            })
+            .catch(error => {
+                alert('Error: ' + error.message);
+                resetButton();
+            });
+        });
+
+        function verifyPayment(response) {
+            fetch('{% url "verify_payment" %}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({
+                    razorpay_payment_id: response.razorpay_payment_id,
+                    razorpay_order_id: response.razorpay_order_id,
+                    razorpay_signature: response.razorpay_signature
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                } else if (data.error) {
+                    alert('Payment verification failed: ' + data.error);
+                    resetButton();
+                }
+            })
+            .catch(error => {
+                alert('Error verifying payment: ' + error.message);
+                resetButton();
+            });
+        }
+
+        function resetButton() {
+            const btn = document.getElementById('placeOrderBtn');
+            const btnText = btn.querySelector('.btn-text');
+            const btnLoading = btn.querySelector('.btn-loading');
+            btn.disabled = false;
+            btnText.style.display = 'inline';
+            btnLoading.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
