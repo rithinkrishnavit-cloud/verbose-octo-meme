@@ -1,0 +1,187 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Mock Payment</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="{% static 'css/mock_payment.css' %}">
+</head>
+
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}">
+                <re-icon icon="home6"></re-icon>
+            </a>
+            <button class="user-btn" onclick="openAccount()">
+                <re-icon icon="user2"></re-icon>
+            </button>
+            <a href="{% url 'cart' %}">
+                <re-icon icon="bag4"></re-icon>
+            </a>
+        </div>
+    </nav>
+
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <main class="mock-payment-container">
+        <div class="mock-payment-card">
+            <div class="payment-header">
+                <div class="payment-method-badge">
+                    <re-icon icon="credit-card"></re-icon>
+                    <span>Mock Payment Gateway</span>
+                </div>
+                <p class="payment-notice">This is a mock payment system for testing purposes only. No real payments are processed.</p>
+            </div>
+
+            <div class="payment-details">
+                <div class="detail-row">
+                    <span class="detail-label">Order Number</span>
+                    <span class="detail-value">{{ order.order_number }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Transaction ID</span>
+                    <span class="detail-value transaction-id">{{ payment.transaction_id }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Payment Method</span>
+                    <span class="detail-value">{{ payment.get_payment_method_display }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Amount</span>
+                    <span class="detail-value amount">₹{{ payment.amount }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Currency</span>
+                    <span class="detail-value">{{ payment.currency }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Current Status</span>
+                    <span class="detail-value status-{{ payment.status|lower }}">{{ payment.status }}</span>
+                </div>
+            </div>
+
+            <div class="payment-actions">
+                <form method="POST" action="{% url 'process_payment_success' order.order_number %}" id="successForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-success" id="successBtn">
+                        <re-icon icon="check-circle"></re-icon>
+                        <span>Pay Successfully</span>
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'process_payment_failed' order.order_number %}" id="failedForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-failed" id="failedBtn">
+                        <re-icon icon="x-circle"></re-icon>
+                        <span>Simulate Payment Failure</span>
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'process_payment_cancel' order.order_number %}" id="cancelForm">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-cancel" id="cancelBtn">
+                        <re-icon icon="ban"></re-icon>
+                        <span>Cancel Payment</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="payment-footer">
+                <a href="{% url 'cart' %}" class="back-to-cart">
+                    <re-icon icon="arrow-left"></re-icon>
+                    Back to Cart
+                </a>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                const btn = this.querySelector('button[type="submit"]');
+                if (btn) {
+                    btn.disabled = true;
+                    btn.innerHTML = '<span class="spinner"></span> Processing...';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -170,10 +170,10 @@
                         <span>₹{{ order.total_amount }}</span>
                     </div>
                     <div class="payment-info">
-                        <p><strong>Payment Method:</strong> Razorpay</p>
+                        <p><strong>Payment Method:</strong> {% if order.payment %}{{ order.payment.get_payment_method_display }}{% else %}N/A{% endif %}</p>
                         <p><strong>Payment Status:</strong> <span class="status-{{ order.payment_status|lower }}">{{ order.payment_status }}</span></p>
                         {% if order.payment %}
-                        <p><strong>Transaction ID:</strong> {{ order.payment.razorpay_payment_id|default:"N/A" }}</p>
+                        <p><strong>Transaction ID:</strong> {{ order.payment.transaction_id }}</p>
                         {% endif %}
                     </div>
                 </div>

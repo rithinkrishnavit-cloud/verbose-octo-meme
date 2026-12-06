@@ -16,11 +16,10 @@ class PaymentInline(admin.StackedInline):
     model = Payment
     extra = 0
     readonly_fields = (
-        "razorpay_order_id",
-        "razorpay_payment_id",
-        "razorpay_signature",
+        "transaction_id",
         "amount",
         "currency",
+        "payment_method",
         "status",
         "created_at",
         "updated_at",
@@ -76,16 +75,15 @@ class OrderItemAdmin(admin.ModelAdmin):
 
 @admin.register(Payment)
 class PaymentAdmin(admin.ModelAdmin):
-    list_display = ("order", "razorpay_order_id", "razorpay_payment_id", "amount", "currency", "status", "created_at")
-    list_filter = ("status", "currency", "created_at")
-    search_fields = ("order__order_number", "razorpay_order_id", "razorpay_payment_id")
+    list_display = ("order", "transaction_id", "amount", "currency", "payment_method", "status", "created_at")
+    list_filter = ("status", "currency", "payment_method", "created_at")
+    search_fields = ("order__order_number", "transaction_id")
     readonly_fields = (
         "order",
-        "razorpay_order_id",
-        "razorpay_payment_id",
-        "razorpay_signature",
+        "transaction_id",
         "amount",
         "currency",
+        "payment_method",
         "status",
         "created_at",
         "updated_at",

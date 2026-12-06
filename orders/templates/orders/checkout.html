@@ -207,7 +207,6 @@
         </div>
     </footer>
 
-    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
     <script>
         function openAccount() {
             document.getElementById("accountPanel").classList.add("active");
@@ -245,71 +244,15 @@
                     throw new Error(data.error);
                 }
 
-                const options = {
-                    key: data.razorpay_key_id,
-                    amount: data.amount,
-                    currency: data.currency,
-                    name: 'LOGO.',
-                    description: 'Order #' + data.order_number,
-                    order_id: data.razorpay_order_id,
-                    handler: function(response) {
-                        verifyPayment(response);
-                    },
-                    prefill: {
-                        name: formData.get('full_name'),
-                        email: formData.get('email'),
-                        contact: formData.get('phone')
-                    },
-                    notes: {
-                        order_number: data.order_number
-                    },
-                    theme: {
-                        color: '#3e3e43'
-                    },
-                    modal: {
-                        ondismiss: function() {
-                            resetButton();
-                        }
-                    }
-                };
-
-                const rzp = new Razorpay(options);
-                rzp.open();
+                if (data.redirect_url) {
+                    window.location.href = data.redirect_url;
+                }
             })
             .catch(error => {
                 alert('Error: ' + error.message);
                 resetButton();
             });
         });
-
-        function verifyPayment(response) {
-            fetch('{% url "verify_payment" %}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRFToken': '{{ csrf_token }}',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: JSON.stringify({
-                    razorpay_payment_id: response.razorpay_payment_id,
-                    razorpay_order_id: response.razorpay_order_id,
-                    razorpay_signature: response.razorpay_signature
-                })
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data.redirect_url) {
-                    window.location.href = data.redirect_url;
-                } else if (data.error) {
-                    alert('Payment verification failed: ' + data.error);
-                    resetButton();
-                }
-            })
-            .catch(error => {
-                alert('Error verifying payment: ' + error.message);
-                resetButton();
-            });
-        }
 
         function resetButton() {
             const btn = document.getElementById('placeOrderBtn');

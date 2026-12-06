@@ -90,12 +90,17 @@ class Payment(models.Model):
         ("Refunded", "Refunded"),
     ]
 
+    PAYMENT_METHOD_CHOICES = [
+        ("Mock", "Mock Payment"),
+    ]
+
     order = models.OneToOneField(Order, on_delete=models.CASCADE, related_name="payment")
-    razorpay_order_id = models.CharField(max_length=100, unique=True)
-    razorpay_payment_id = models.CharField(max_length=100, blank=True, null=True)
-    razorpay_signature = models.CharField(max_length=500, blank=True, null=True)
+    transaction_id = models.CharField(max_length=100, unique=True)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, default="INR")
+    payment_method = models.CharField(
+        max_length=20, choices=PAYMENT_METHOD_CHOICES, default="Mock"
+    )
     status = models.CharField(
         max_length=20, choices=PAYMENT_STATUS_CHOICES, default="Created"
     )
@@ -104,9 +109,17 @@ class Payment(models.Model):
 
     class Meta:
         indexes = [
-            models.Index(fields=["razorpay_order_id"]),
-            models.Index(fields=["razorpay_payment_id"]),
+            models.Index(fields=["transaction_id"]),
         ]
 
     def __str__(self):
-        return f"Payment {self.razorpay_order_id} - {self.status}"
+        return f"Payment {self.transaction_id} - {self.status}"
+
+    def save(self, *args, **kwargs):
+        if not self.transaction_id:
+            self.transaction_id = self.generate_transaction_id()
+        super().save(*args, **kwargs)
+
+    @staticmethod
+    def generate_transaction_id():
+        return f"TXN-{uuid.uuid4().hex[:12].upper()}"
