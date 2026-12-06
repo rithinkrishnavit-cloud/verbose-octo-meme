@@ -37,7 +37,6 @@ from products.models import Products  # (not used in this file right now)
 from .models import Order, OrderItem, Payment
 
 
-
 def get_cart(request):
     """
     Get the current user's cart. If the cart does not exist, create a new one.
@@ -204,7 +203,6 @@ def create_order(request):
         return JsonResponse({"error": str(e)}, status=500)
 
 
-
 # Shows the fake payment page where the user can choose
 # Success / Failed / Cancel.
 @login_required
@@ -234,7 +232,6 @@ def mock_payment(request, order_number):
         "payment": payment,
     }
     return render(request, "orders/mock_payment.html", context)
-
 
 
 # Runs when the user clicks the "Success" button on the mock payment page.
@@ -335,12 +332,11 @@ def process_payment_success(request, order_number):
         return JsonResponse({"error": str(e)}, status=500)
 
 
-
-# Runs when the user clicks the "Fail" button on the mock payment page.
-# Marks the payment as Failed and cancels the order.
+# Runs when the user clicks "Fail" or "Cancel" on the mock payment page.
+# Handles both failure and cancellation with an action parameter.
 @login_required
 @require_POST
-def process_payment_failed(request, order_number):
+def process_payment(request, order_number, action=None):
     order = get_object_or_404(Order, order_number=order_number, user=request.user)
     payment = getattr(order, "payment", None)
 
@@ -350,8 +346,28 @@ def process_payment_failed(request, order_number):
     if order.user != request.user:
         return JsonResponse({"error": "Unauthorized"}, status=403)
 
-    # Already finished (Successful or Failed) -> do not change it again
-    if payment.status in ["Successful", "Failed"]:
+    # Get action from URL parameter or request body
+    if action is None:
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON"}, status=400)
+        action = data.get("action")
+
+    if action not in ["failed", "cancel"]:
+        return JsonResponse({"error": "Invalid action"}, status=400)
+
+    # If payment was already successful, it cannot be cancelled or failed
+    if payment.status == "Successful":
+        return JsonResponse(
+            {
+                "status": "already_paid",
+                "redirect_url": f"/orders/payment/success/?order_number={order.order_number}",
+            }
+        )
+
+    # If payment already failed, do not change it again
+    if payment.status == "Failed":
         return JsonResponse(
             {
                 "status": "already_processed",
@@ -367,53 +383,15 @@ def process_payment_failed(request, order_number):
     order.status = "Cancelled"
     order.save()
 
-    return JsonResponse(
-        {
-            "status": "failed",
-            "redirect_url": f"/orders/payment/failed/?order_number={order.order_number}",
-        }
-    )
-
-
-
-# Runs when the user clicks "Cancel" on the mock payment page.
-# Works like process_payment_failed, but returns status "cancelled".
-@login_required
-@require_POST
-def process_payment_cancel(request, order_number):
-    order = get_object_or_404(Order, order_number=order_number, user=request.user)
-    payment = getattr(order, "payment", None)
-
-    if not payment:
-        return JsonResponse({"error": "Payment record not found"}, status=400)
-
-    if order.user != request.user:
-        return JsonResponse({"error": "Unauthorized"}, status=403)
-
-    # If payment was already successful, it cannot be cancelled
-    if payment.status == "Successful":
-        return JsonResponse(
-            {
-                "status": "already_paid",
-                "redirect_url": f"/orders/payment/success/?order_number={order.order_number}",
-            }
-        )
-
-    # Mark payment failed and order cancelled
-    payment.status = "Failed"
-    payment.save()
-
-    order.payment_status = "Failed"
-    order.status = "Cancelled"
-    order.save()
+    # Return appropriate status based on action
+    status_value = "failed" if action == "failed" else "cancel"
 
     return JsonResponse(
         {
-            "status": "cancelled",
+            "status": status_value,
             "redirect_url": f"/orders/payment/failed/?order_number={order.order_number}",
         }
     )
-
 
 
 # Shows the "Payment Successful" page.
@@ -427,7 +405,6 @@ def payment_success(request):
     return render(request, "orders/payment_success.html", context)
 
 
-
 # Shows the "Payment Failed" page.
 @login_required
 def payment_failed(request):
@@ -438,8 +415,6 @@ def payment_failed(request):
     return render(request, "orders/payment_failed.html", context)
 
 
-
-
 # Shows a list of all orders made by the logged-in user.
 @login_required
 def order_history(request):
@@ -447,8 +422,6 @@ def order_history(request):
     orders = Order.objects.filter(user=request.user).prefetch_related("items__product")
     context = {"orders": orders}
     return render(request, "orders/order_history.html", context)
-
-
 
 
 # Shows full details of ONE order (items, address, status).
