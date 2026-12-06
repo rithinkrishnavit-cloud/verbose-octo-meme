@@ -97,29 +97,20 @@
             </div>
 
             <div class="payment-actions">
-                <form method="POST" action="{% url 'process_payment_success' order.order_number %}" id="successForm">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-success" id="successBtn">
-                        <re-icon icon="check-circle"></re-icon>
-                        <span>Pay Successfully</span>
-                    </button>
-                </form>
+                <button type="button" class="btn-success" id="successBtn" data-url="{% url 'process_payment_success' order.order_number %}">
+                    <re-icon icon="check-circle"></re-icon>
+                    <span>Pay Successfully</span>
+                </button>
 
-                <form method="POST" action="{% url 'process_payment_failed' order.order_number %}" id="failedForm">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-failed" id="failedBtn">
-                        <re-icon icon="x-circle"></re-icon>
-                        <span>Simulate Payment Failure</span>
-                    </button>
-                </form>
+                <button type="button" class="btn-failed" id="failedBtn" data-url="{% url 'process_payment_failed' order.order_number %}">
+                    <re-icon icon="x-circle"></re-icon>
+                    <span>Simulate Payment Failure</span>
+                </button>
 
-                <form method="POST" action="{% url 'process_payment_cancel' order.order_number %}" id="cancelForm">
-                    {% csrf_token %}
-                    <button type="submit" class="btn-cancel" id="cancelBtn">
-                        <re-icon icon="ban"></re-icon>
-                        <span>Cancel Payment</span>
-                    </button>
-                </form>
+                <button type="button" class="btn-cancel" id="cancelBtn" data-url="{% url 'process_payment_cancel' order.order_number %}">
+                    <re-icon icon="ban"></re-icon>
+                    <span>Cancel Payment</span>
+                </button>
             </div>
 
             <div class="payment-footer">
@@ -173,14 +164,70 @@
             document.getElementById("overlay").classList.remove("active");
         }
 
-        document.querySelectorAll('form').forEach(form => {
-            form.addEventListener('submit', function(e) {
-                const btn = this.querySelector('button[type="submit"]');
-                if (btn) {
-                    btn.disabled = true;
-                    btn.innerHTML = '<span class="spinner"></span> Processing...';
+        const csrfToken = '{{ csrf_token }}';
+
+        function setButtonLoading(btn, loading) {
+            if (loading) {
+                btn.disabled = true;
+                btn.dataset.originalHtml = btn.innerHTML;
+                btn.innerHTML = '<span class="spinner"></span> Processing...';
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.originalHtml) {
+                    btn.innerHTML = btn.dataset.originalHtml;
                 }
+            }
+        }
+
+        function handlePaymentResponse(response, btn) {
+            if (response.status === 'success' || response.status === 'already_processed' || response.status === 'already_paid') {
+                if (response.redirect_url) {
+                    window.location.href = response.redirect_url;
+                }
+            } else if (response.status === 'failed' || response.status === 'cancelled') {
+                if (response.redirect_url) {
+                    window.location.href = response.redirect_url;
+                }
+            } else if (response.error) {
+                alert('Error: ' + response.error);
+                setButtonLoading(btn, false);
+            } else {
+                alert('Unexpected response from server');
+                setButtonLoading(btn, false);
+            }
+        }
+
+        function processPayment(btn, url) {
+            setButtonLoading(btn, true);
+
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken,
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({})
+            })
+            .then(response => response.json())
+            .then(data => handlePaymentResponse(data, btn))
+            .catch(error => {
+                console.error('Payment error:', error);
+                alert('Error: ' + error.message);
+                setButtonLoading(btn, false);
             });
+        }
+
+        document.getElementById('successBtn').addEventListener('click', function() {
+            processPayment(this, this.dataset.url);
+        });
+
+        document.getElementById('failedBtn').addEventListener('click', function() {
+            processPayment(this, this.dataset.url);
+        });
+
+        document.getElementById('cancelBtn').addEventListener('click', function() {
+            processPayment(this, this.dataset.url);
         });
     </script>
 </body>
