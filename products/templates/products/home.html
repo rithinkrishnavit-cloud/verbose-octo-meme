@@ -49,6 +49,8 @@
             <a href="{% url 'user_logout' %}" class="account-btn">
                 Logout
             </a>
+            <a href="{% url 'order_history' %}">My orders</a>
+
         </div>
         {% else %}
         <!-- Login Section -->
@@ -74,6 +76,7 @@
             </a>
         </div>
         {% endif %}
+
     </div>
 
 
