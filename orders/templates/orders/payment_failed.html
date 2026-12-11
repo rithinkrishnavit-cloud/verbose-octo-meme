@@ -1,73 +1,29 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
 
-<head>
-    <title>Payment Failed</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-    <link rel="stylesheet" href="{% static 'css/payment_result.css' %}">
-</head>
+{% block title %}Payment Failed - ALVERON{% endblock %}
 
-<body>
-    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+{% block meta_description %}Your payment could not be processed. Please try again or use a different payment method.{% endblock %}
 
-    <nav class="navbar">
-        <div class="logo">
-            <a href="{% url 'home' %}">LOGO<span>.</span></a>
-        </div>
-        <div class="nav-actions">
-            <a href="{% url 'home' %}">
-                <re-icon icon="home6"></re-icon>
-            </a>
-            <button class="user-btn" onclick="openAccount()">
-                <re-icon icon="user2"></re-icon>
-            </button>
-            <a href="{% url 'cart' %}">
-                <re-icon icon="bag4"></re-icon>
-            </a>
-        </div>
-    </nav>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
 
-    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
-
-    <div class="account-panel" id="accountPanel">
-        <button class="close-btn" onclick="closeAccount()">×</button>
-        {% if user.is_authenticated %}
-        <div class="login-section">
-            <h2>WELCOME!</h2>
-            <br>
-            <h2>{{ user.first_name|default:user.username }}</h2>
-            <h5>{{ user.email|default:user.email }}</h5>
-            <p>You are successfully logged in.</p>
-            <br>
-            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
-        </div>
-        {% else %}
-        <div class="login-section">
-            <h2>LOGIN</h2>
-            <h3>Already have an account?</h3>
-            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
-            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
-        </div>
-        <div class="register-section">
-            <h3>DON'T HAVE AN ACCOUNT?</h3>
-            <p>Create your account now and get:</p>
-            <p>🎁 Exclusive Benefits</p>
-            <p>🛍️ Access to Sale Previews</p>
-            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
-        </div>
-        {% endif %}
-    </div>
-
-    <main class="payment-result-container">
+{% block content %}
+<section class="payment-result-section">
+    <div class="container">
         <div class="payment-result-card failed">
             <div class="result-icon">
-                <re-icon icon="x-circle"></re-icon>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="15" y1="9" x2="9" y2="15"></line>
+                    <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
             </div>
-            <h1>Payment Failed</h1>
+            <h1 class="result-title">Payment Failed</h1>
             <p class="result-message">We couldn't process your payment. Please try again or use a different payment method.</p>
 
-            <div class="order-details">
+            <div class="order-details-card">
                 <h3>Order Details</h3>
                 <div class="detail-row">
                     <span>Order Number</span>
@@ -92,57 +48,14 @@
             </div>
 
             <div class="result-actions">
-                <a href="{% url 'checkout' %}" class="btn-primary">
+                <a href="{% url 'checkout' %}" class="btn btn-primary btn-lg">
                     Try Again
                 </a>
-                <a href="{% url 'cart' %}" class="btn-secondary">
+                <a href="{% url 'cart' %}" class="btn btn-secondary btn-lg">
                     Back to Cart
                 </a>
             </div>
         </div>
-    </main>
-
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-section">
-                <h2>logo</h2>
-                <p>Discover your style with our latest fashion collections.</p>
-            </div>
-            <div class="footer-section">
-                <h3>Quick Links</h3>
-                <a href="/">Home</a>
-                <a href="/shop/">Shop</a>
-                <a href="/about/">About Us</a>
-                <a href="/contact/">Contact</a>
-            </div>
-            <div class="footer-section">
-                <h3>Customer Support</h3>
-                <a href="#">FAQs</a>
-                <a href="#">Shipping Policy</a>
-                <a href="#">Return Policy</a>
-                <a href="#">Privacy Policy</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contact Us</h3>
-                <p>Email: support@example.com</p>
-                <p>Phone: +91 9876543210</p>
-                <p>Kerala, India</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2026 STYLE. All Rights Reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function openAccount() {
-            document.getElementById("accountPanel").classList.add("active");
-            document.getElementById("overlay").classList.add("active");
-        }
-        function closeAccount() {
-            document.getElementById("accountPanel").classList.remove("active");
-            document.getElementById("overlay").classList.remove("active");
-        }
-    </script>
-</body>
-</html>
+    </div>
+</section>
+{% endblock %}

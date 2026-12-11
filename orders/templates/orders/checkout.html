@@ -1,267 +1,237 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
 
-<head>
-    <title>Checkout</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-    <link rel="stylesheet" href="{% static 'css/checkout.css' %}">
-</head>
+{% block title %}Checkout - ALVERON{% endblock %}
 
-<body>
-    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+{% block meta_description %}Complete your purchase securely. Enter delivery details and review your order.{% endblock %}
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <div class="logo">
-            <a href="{% url 'home' %}">LOGO<span>.</span></a>
-        </div>
-        <div class="nav-actions">
-            <a href="{% url 'home' %}">
-                <re-icon icon="home6"></re-icon>
-            </a>
-            <button class="user-btn" onclick="openAccount()">
-                <re-icon icon="user2"></re-icon>
-            </button>
-            <a href="{% url 'cart' %}">
-                <re-icon icon="bag4"></re-icon>
-            </a>
-        </div>
-    </nav>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/checkout.css' %}">
+{% endblock %}
 
-    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+{% block content %}
+<section class="checkout-section">
+    <div class="container">
+        <header class="checkout-header">
+            <h1 class="checkout-title">Checkout</h1>
+            <p class="checkout-subtitle">Review your order and enter delivery details</p>
+        </header>
 
-    <div class="account-panel" id="accountPanel">
-        <button class="close-btn" onclick="closeAccount()">×</button>
-        {% if user.is_authenticated %}
-        <div class="login-section">
-            <h2>WELCOME!</h2>
-            <br>
-            <h2>{{ user.first_name|default:user.username }}</h2>
-            <h5>{{ user.email|default:user.email }}</h5>
-            <p>You are successfully logged in.</p>
-            <br>
-            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
-        </div>
-        {% else %}
-        <div class="login-section">
-            <h2>LOGIN</h2>
-            <h3>Already have an account?</h3>
-            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
-            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
-        </div>
-        <div class="register-section">
-            <h3>DON'T HAVE AN ACCOUNT?</h3>
-            <p>Create your account now and get:</p>
-            <p>🎁 Exclusive Benefits</p>
-            <p>🛍️ Access to Sale Previews</p>
-            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
-        </div>
-        {% endif %}
-    </div>
-
-    <main class="checkout-container">
-        <div class="checkout-header">
-            <h1>Checkout</h1>
-            <p>Review your order and enter delivery details</p>
-        </div>
-
-        {% if messages %}
-        <div class="messages">
-            {% for message in messages %}
-            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
-            {% endfor %}
-        </div>
-        {% endif %}
-
-        <div class="checkout-grid">
+        <div class="checkout-layout">
+            <!-- Checkout Form -->
             <div class="checkout-form-section">
-                <form id="checkoutForm" method="POST" action="{% url 'create_order' %}">
+                <form id="checkoutForm" class="checkout-form" method="POST" action="{% url 'create_order' %}" novalidate>
                     {% csrf_token %}
-                    <div class="form-row">
-                        <h2>Delivery Information</h2>
-                    </div>
+
+                    <h2 class="form-section-title">Delivery Information</h2>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="full_name">Full Name <span class="required">*</span></label>
-                            <input type="text" id="full_name" name="full_name" required placeholder="Enter your full name">
+                            <label for="full_name" class="form-label">Full Name <span class="required">*</span></label>
+                            <input type="text" id="full_name" name="full_name" class="form-input" required autocomplete="name" placeholder="Enter your full name">
+                            <div class="form-error">Please enter your full name</div>
                         </div>
                     </div>
 
                     <div class="form-row two-cols">
                         <div class="form-group">
-                            <label for="email">Email <span class="required">*</span></label>
-                            <input type="email" id="email" name="email" required placeholder="Enter your email">
+                            <label for="email" class="form-label">Email <span class="required">*</span></label>
+                            <input type="email" id="email" name="email" class="form-input" required autocomplete="email" placeholder="Enter your email">
+                            <div class="form-error">Please enter a valid email address</div>
                         </div>
                         <div class="form-group">
-                            <label for="phone">Phone <span class="required">*</span></label>
-                            <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number">
+                            <label for="phone" class="form-label">Phone <span class="required">*</span></label>
+                            <input type="tel" id="phone" name="phone" class="form-input" required autocomplete="tel" placeholder="Enter your phone number">
+                            <div class="form-error">Please enter a valid phone number</div>
                         </div>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
-                            <label for="address">Address <span class="required">*</span></label>
-                            <textarea id="address" name="address" required rows="3" placeholder="Enter your full address"></textarea>
+                            <label for="address" class="form-label">Address <span class="required">*</span></label>
+                            <textarea id="address" name="address" class="form-textarea" required autocomplete="street-address" placeholder="Enter your full address"></textarea>
+                            <div class="form-error">Please enter your address</div>
                         </div>
                     </div>
 
                     <div class="form-row three-cols">
                         <div class="form-group">
-                            <label for="city">City <span class="required">*</span></label>
-                            <input type="text" id="city" name="city" required placeholder="City">
+                            <label for="city" class="form-label">City <span class="required">*</span></label>
+                            <input type="text" id="city" name="city" class="form-input" required autocomplete="address-level2" placeholder="City">
+                            <div class="form-error">Please enter your city</div>
                         </div>
                         <div class="form-group">
-                            <label for="state">State <span class="required">*</span></label>
-                            <input type="text" id="state" name="state" required placeholder="State">
+                            <label for="state" class="form-label">State <span class="required">*</span></label>
+                            <input type="text" id="state" name="state" class="form-input" required autocomplete="address-level1" placeholder="State">
+                            <div class="form-error">Please enter your state</div>
                         </div>
                         <div class="form-group">
-                            <label for="postal_code">Postal Code <span class="required">*</span></label>
-                            <input type="text" id="postal_code" name="postal_code" required placeholder="Postal Code">
+                            <label for="postal_code" class="form-label">Postal Code <span class="required">*</span></label>
+                            <input type="text" id="postal_code" name="postal_code" class="form-input" required autocomplete="postal-code" placeholder="Postal Code">
+                            <div class="form-error">Please enter your postal code</div>
                         </div>
                     </div>
 
-                    <button type="submit" id="placeOrderBtn" class="place-order-btn">
+                    <button type="submit" id="placeOrderBtn" class="btn btn-primary btn-lg place-order-btn">
                         <span class="btn-text">Place Order & Pay ₹{{ total }}</span>
-                        <span class="btn-loading" style="display: none;">
+                        <span class="btn-loading">
                             <span class="spinner"></span> Processing...
                         </span>
                     </button>
                 </form>
             </div>
 
-            <div class="checkout-summary-section">
-                <div class="order-summary">
-                    <h2>Order Summary</h2>
-
-                    <div class="summary-items">
-                        {% for item in cart_items %}
-                        <div class="summary-item">
-                            <div class="item-image">
-                                {% if item.product.image %}
-                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
-                                {% endif %}
-                            </div>
-                            <div class="item-details">
-                                <h4>{{ item.product.name }}</h4>
-                                <p class="item-category">{{ item.product.category }}</p>
-                                <p class="item-price">₹{{ item.product.price }}</p>
-                            </div>
-                            <div class="item-quantity">
-                                <span>Qty: {{ item.quantity }}</span>
-                                <span class="item-subtotal">₹{{ item.product.price|floatformat:2 }}</span>
-                            </div>
+            <!-- Order Summary -->
+            <aside class="order-summary" aria-labelledby="summary-title">
+                <h2 id="summary-title" class="summary-title">Order Summary</h2>
+                <div class="summary-items" role="list" aria-label="Order items">
+                    {% for item in cart_items %}
+                    <article class="summary-item" role="listitem">
+                        <div class="summary-item-image">
+                            {% if item.product.image %}
+                            <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                            {% else %}
+                            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--secondary-color);color:var(--text-muted);">{{ item.product.name }}</div>
+                            {% endif %}
                         </div>
-                        {% endfor %}
+                        <div class="summary-item-details">
+                            <h4 class="summary-item-name">{{ item.product.name }}</h4>
+                            <p class="summary-item-category">{{ item.product.category }}</p>
+                            <p class="summary-item-price">₹{{ item.product.price }}</p>
+                        </div>
+                        <div class="summary-item-quantity">
+                            <span class="summary-item-qty">Qty: {{ item.quantity }}</span>
+                            <span class="summary-item-subtotal">₹{{ item.product.price|floatformat:2 }}</span>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+                <div class="summary-totals">
+                    <div class="total-row">
+                        <span class="label">Subtotal</span>
+                        <span class="value">₹{{ total }}</span>
                     </div>
-
-                    <div class="summary-totals">
-                        <div class="total-row">
-                            <span>Subtotal</span>
-                            <span>₹{{ total }}</span>
-                        </div>
-                        <div class="total-row">
-                            <span>Shipping</span>
-                            <span>Free</span>
-                        </div>
-                        <div class="total-row grand-total">
-                            <span>Total</span>
-                            <span>₹{{ total }}</span>
-                        </div>
+                    <div class="total-row">
+                        <span class="label">Shipping</span>
+                        <span class="value shipping-free">Free</span>
+                    </div>
+                    <div class="total-row total">
+                        <span class="label">Total</span>
+                        <span class="value">₹{{ total }}</span>
                     </div>
                 </div>
-            </div>
+            </aside>
         </div>
-    </main>
+    </div>
+</section>
 
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-section">
-                <h2>logo</h2>
-                <p>Discover your style with our latest fashion collections.</p>
-            </div>
-            <div class="footer-section">
-                <h3>Quick Links</h3>
-                <a href="/">Home</a>
-                <a href="/shop/">Shop</a>
-                <a href="/about/">About Us</a>
-                <a href="/contact/">Contact</a>
-            </div>
-            <div class="footer-section">
-                <h3>Customer Support</h3>
-                <a href="#">FAQs</a>
-                <a href="#">Shipping Policy</a>
-                <a href="#">Return Policy</a>
-                <a href="#">Privacy Policy</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contact Us</h3>
-                <p>Email: support@example.com</p>
-                <p>Phone: +91 9876543210</p>
-                <p>Kerala, India</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2026 STYLE. All Rights Reserved.</p>
-        </div>
-    </footer>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('checkoutForm');
+    const placeOrderBtn = document.getElementById('placeOrderBtn');
+    const btnText = placeOrderBtn.querySelector('.btn-text');
+    const btnLoading = placeOrderBtn.querySelector('.btn-loading');
 
-    <script>
-        function openAccount() {
-            document.getElementById("accountPanel").classList.add("active");
-            document.getElementById("overlay").classList.add("active");
-        }
-        function closeAccount() {
-            document.getElementById("accountPanel").classList.remove("active");
-            document.getElementById("overlay").classList.remove("active");
-        }
+    // Form validation
+    function validateForm() {
+        let isValid = true;
+        const requiredFields = form.querySelectorAll('[required]');
 
-        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
-            e.preventDefault();
-
-            const btn = document.getElementById('placeOrderBtn');
-            const btnText = btn.querySelector('.btn-text');
-            const btnLoading = btn.querySelector('.btn-loading');
-
-            btn.disabled = true;
-            btnText.style.display = 'none';
-            btnLoading.style.display = 'inline-flex';
-
-            const formData = new FormData(this);
-
-            fetch('{% url "create_order" %}', {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'X-CSRFToken': '{{ csrf_token }}',
-                    'X-Requested-With': 'XMLHttpRequest'
-                }
-            })
-            .then(response => response.json())
-            .then(data => {
-                if (data.error) {
-                    throw new Error(data.error);
-                }
-
-                if (data.redirect_url) {
-                    window.location.href = data.redirect_url;
-                }
-            })
-            .catch(error => {
-                alert('Error: ' + error.message);
-                resetButton();
-            });
+        requiredFields.forEach(field => {
+            const formGroup = field.closest('.form-group');
+            if (!field.value.trim()) {
+                formGroup.classList.add('has-error');
+                isValid = false;
+            } else {
+                formGroup.classList.remove('has-error');
+            }
         });
 
-        function resetButton() {
-            const btn = document.getElementById('placeOrderBtn');
-            const btnText = btn.querySelector('.btn-text');
-            const btnLoading = btn.querySelector('.btn-loading');
-            btn.disabled = false;
-            btnText.style.display = 'inline';
-            btnLoading.style.display = 'none';
+        // Email validation
+        const emailField = document.getElementById('email');
+        if (emailField.value && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailField.value)) {
+            emailField.closest('.form-group').classList.add('has-error');
+            isValid = false;
         }
-    </script>
-</body>
-</html>
+
+        // Phone validation (basic)
+        const phoneField = document.getElementById('phone');
+        if (phoneField.value && !/^[\d\s\-\+\(\)]{10,}$/.test(phoneField.value)) {
+            phoneField.closest('.form-group').classList.add('has-error');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    // Real-time validation
+    form.querySelectorAll('.form-input, .form-textarea').forEach(field => {
+        field.addEventListener('blur', function() {
+            const formGroup = this.closest('.form-group');
+            if (this.hasAttribute('required') && !this.value.trim()) {
+                formGroup.classList.add('has-error');
+            } else {
+                formGroup.classList.remove('has-error');
+            }
+        });
+
+        field.addEventListener('input', function() {
+            if (this.closest('.form-group').classList.contains('has-error') && this.value.trim()) {
+                this.closest('.form-group').classList.remove('has-error');
+            }
+        });
+    });
+
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        if (!validateForm()) {
+            const firstError = form.querySelector('.has-error');
+            if (firstError) {
+                firstError.querySelector('input, textarea').focus();
+                firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            return;
+        }
+
+        // Show loading state
+        placeOrderBtn.disabled = true;
+        placeOrderBtn.classList.add('loading');
+        btnText.style.display = 'none';
+        btnLoading.style.display = 'inline-flex';
+
+        const formData = new FormData(form);
+
+        fetch('{% url "create_order" %}', {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                throw new Error(data.error);
+            }
+
+            if (data.redirect_url) {
+                window.location.href = data.redirect_url;
+            }
+        })
+        .catch(error => {
+            alert('Error: ' + error.message);
+            resetButton();
+        });
+    });
+
+    function resetButton() {
+        placeOrderBtn.disabled = false;
+        placeOrderBtn.classList.remove('loading');
+        btnText.style.display = 'inline';
+        btnLoading.style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

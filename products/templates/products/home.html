@@ -1,225 +1,285 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
 
-<head>
-    <title>Home</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-</head>
+{% block title %}ALVERON - Timeless Style. Effortless Living.{% endblock %}
 
-<body>
-    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+{% block meta_description %}Discover thoughtfully designed essentials that bring comfort, quality, and sophistication to everyday style. Shop the new season collection.{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/home.css' %}">
+{% endblock %}
 
-    <!-- Navbar -->
-    <nav class="navbar">
-        <!-- Logo -->
-        <div class="logo">
-            <a href="{% url 'home' %}">LOGO<span>.</span></a>
-        </div>
-        <!-- Navigation Actions -->
-        <div class="nav-actions">
-            <a href="{% url 'home' %}">
-                <re-icon icon="home6"></re-icon>
-            </a>
-            <!-- User Icon -->
-            <button class="user-btn" onclick="openAccount()">
-                <re-icon icon="user2"></re-icon>
-            </button>
-            <a href="{% url 'cart' %}">
-                <re-icon icon="bag4"></re-icon>
-
-            </a>
-        </div>
-    </nav>
-    <!-- Background Overlay -->
-    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
-    <!-- Account Panel -->
-    <div class="account-panel" id="accountPanel">
-        <button class="close-btn" onclick="closeAccount()">×</button>
-        {% if user.is_authenticated %}
-        <!-- Logged In User -->
-        <div class="login-section">
-            <h2>WELCOME!</h2>
-            <br>
-            <h2>{{ user.first_name|default:user.username }}</h2>
-            <h5>{{ user.email|default:user.email }}</h5>
-            <p>You are successfully logged in.</p>
-            <br>
-            <a href="{% url 'user_logout' %}" class="account-btn">
-                Logout
-            </a>
-            <a href="{% url 'order_history' %}">My orders</a>
-
-        </div>
-        {% else %}
-        <!-- Login Section -->
-        <div class="login-section">
-            <h2>LOGIN</h2>
-            <h3>Already have an account?</h3>
-            <p>
-                Sign in for a personalized experience
-                and access to all your benefits and offers.
-            </p>
-            <a href="{% url 'user_login' %}" class="account-btn">
-                Login
-            </a>
-        </div>
-        <!-- Register Section -->
-        <div class="register-section">
-            <h3>DON'T HAVE AN ACCOUNT?</h3>
-            <p>Create your account now and get:</p>
-            <p>🎁 Exclusive Benefits</p>
-            <p>🛍️ Access to Sale Previews</p>
-            <a href="{% url 'register' %}" class="account-btn">
-                Create an account
-            </a>
-        </div>
-        {% endif %}
-
+{% block content %}
+<!-- Hero Section -->
+<section class="hero" aria-labelledby="hero-title">
+    <div class="hero-background">
+        <img src="{% static 'images/banners/hero.jpg' %}" alt="" class="hero-image" onerror="this.style.display='none'">
+        <div class="hero-overlay"></div>
     </div>
-
-
-    <!-- Hero Section -->
-    <section class="hero">
-
-        <div class="hero-content">
-
-            <h1>Upgrade Your Style</h1>
-
-            <p>
-                Discover the latest collection
-                of men's fashion.
-            </p>
-
-            <a href="#categories" class="shop-btn">
-                Shop Now
-            </a>
-
+    <div class="hero-content">
+        <span class="hero-label">THE NEW SEASON COLLECTION</span>
+        <h1 id="hero-title" class="hero-title">Timeless Style.<br><em>Effortless Living.</em></h1>
+        <p class="hero-description">Discover thoughtfully designed essentials that bring comfort, quality, and sophistication to everyday style.</p>
+        <div class="hero-buttons">
+            <a href="{% url 'product_list' %}?sort=newest" class="btn btn-primary btn-lg hero-btn-primary">Explore Collection</a>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary btn-lg hero-btn-secondary">Shop Now</a>
         </div>
+    </div>
+</section>
 
-    </section>
-
-    <!-- Shop by Category -->
-    <section class="categories" id="categories">
-        <h2>Browse All You Needs</h2>
-        <div class="category-buttons">
-            <form method="GET" action="#categories">
-                <button type="submit" name="category" value=""
-                    class="{% if not selected_category %}active{% endif %}">All </button>
-                <button type="submit" name="category" value="T-Shirts"
-                    class="{% if selected_category == 'T-Shirts' %}active{% endif %}"> T-Shirts</button>
-                <button type="submit" name="category" value="Shirts"
-                    class="{% if selected_category == 'Shirts' %}active{% endif %}">Shirts</button>
-                <button type="submit" name="category" value="Jeans"
-                    class="{% if selected_category == 'Jeans' %}active{% endif %}">Jeans</button>
-                <button type="submit" name="category" value="Shorts"
-                    class="{% if selected_category == 'Shorts' %}active{% endif %}">Shorts</button>
-                <button type="submit" name="category" value="Hoodies"
-                    class="{% if selected_category == 'Hoodies' %}active{% endif %}">Hoodies</button>
-                <button type="submit" name="category" value="Polo-Shirts"
-                    class="{% if selected_category == 'Polo-Shirts' %}active{% endif %}">Polo-Shirts</button>
-                <button type="submit" name="category" value="Caps"
-                    class="{% if selected_category == 'Caps' %}active{% endif %}">Caps</button>
-            </form>
-        </div>
-    </section>
-
-
-    <!-- products -->
-    <div class="products">
-        {% for product in products %}
-        <div class="product-card">
-            {% if product.image %}
-            <div class="product-image">
-                <img src="{{ product.image.url }}" alt="{{ product.name }}">
-            </div>
-            {% endif %}
-            <div class="product-info">
-                <h2>{{ product.name }}</h2>
-                <p class="description">{{ product.description }}</p>
-                <div class="product-bottom">
-                    <h3>₹{{ product.price }}</h3>
-                    {% if product.is_available and product.stock > 0 %}
-                    <span class="stock available">Available</span>
-                    {% else %}
-                    <span class="stock unavailable">Out of Stock</span>
-                    {% endif %}
+<!-- Categories Section -->
+<section class="categories-section" aria-labelledby="categories-title">
+    <div class="container">
+        <header class="section-header">
+            <span class="section-label">Explore Collections</span>
+            <h2 id="categories-title" class="section-title">Find the essentials that define your style</h2>
+        </header>
+        <div class="categories-grid" role="list">
+            {% for category in categories %}
+            <a href="{% url 'product_list' %}?category={{ category.slug }}" class="category-card" role="listitem">
+                <div class="category-image-wrapper">
+                    <img src="{% static 'images/categories/'|add:category.slug|add:'.jpg' %}" alt="{{ category.name }}" class="category-image" onerror="this.style.display='none'">
                 </div>
-                {% if product.is_available and product.stock > 0 %}
-                <form action="{% url 'add_to_cart' product.id %}" method="POST">
-                    {% csrf_token %}
-
-                    <button class="add-cart-btn" type="submit">
-                        Add to Cart
-                    </button>
-                </form>
-
-                {% else %}
-                <button class="add-cart-btn disabled" disabled>
-                    Out of Stock
-                </button>
-                {% endif %}
-            </div>
+                <div class="category-overlay">
+                    <span class="category-name">{{ category.name }}</span>
+                </div>
+            </a>
+            {% endfor %}
         </div>
-        {% empty %}
-        <p>No products available.</p>
-        {% endfor %}
     </div>
+</section>
 
+<!-- Featured Products Section -->
+<section class="products-section" aria-labelledby="featured-title">
+    <div class="container">
+        <header class="products-header">
+            <div>
+                <span class="section-label">Discover Our Collection</span>
+                <h2 id="featured-title" class="section-title">Everyday essentials. Elevated design.</h2>
+            </div>
+            <a href="{% url 'product_list' %}" class="section-cta-link">View All →</a>
+        </header>
+        <div class="products-grid" role="list">
+            {% for product in products %}
+            <article class="product-card" role="listitem">
+                <a href="{% url 'product_detail' product.id %}" class="product-card-link">
+                    {% if product.created_at|date:'U'|add:'604800'|date:'U' > 'now'|date:'U' %}
+                    <span class="product-badge badge badge-new">New</span>
+                    {% endif %}
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                        {% else %}
+                        <div class="product-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--secondary-color);color:var(--text-muted);">{{ product.name }}</div>
+                        {% endif %}
+                        <div class="product-actions">
+                            <form action="{% url 'add_to_cart' product.id %}" method="POST" class="action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn" data-add-to-cart="{{ product.id }}">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <circle cx="9" cy="21" r="1"></circle>
+                                        <circle cx="20" cy="21" r="1"></circle>
+                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                    </svg>
+                                    <span>Add to Cart</span>
+                                </button>
+                            </form>
+                            <button type="button" class="action-btn wishlist" data-wishlist="{{ product.id }}" aria-label="Add to wishlist">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price }}</span>
+                        </div>
+                        <div class="product-stock">
+                            {% if product.is_available and product.stock > 0 %}
+                            <span class="stock-dot"></span>
+                            <span class="stock-text">In Stock</span>
+                            {% else %}
+                            <span class="stock-dot out-of-stock"></span>
+                            <span class="stock-text out-of-stock">Out of Stock</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <div class="no-products" style="grid-column: 1 / -1; text-align: center; padding: var(--spacing-4xl);">
+                <p style="color: var(--text-muted);">No products available.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 
+<!-- New Arrivals Section -->
+<section class="new-arrivals-section" aria-labelledby="new-arrivals-title">
+    <div class="container">
+        <header class="new-arrivals-header">
+            <div>
+                <span class="section-label">Just In</span>
+                <h2 id="new-arrivals-title" class="section-title">New Arrivals</h2>
+            </div>
+            <a href="{% url 'product_list' %}?sort=newest" class="section-cta-link">View All →</a>
+        </header>
+        <div class="products-grid" role="list">
+            {% for product in new_arrivals %}
+            <article class="product-card" role="listitem">
+                <a href="{% url 'product_detail' product.id %}" class="product-card-link">
+                    <span class="product-badge badge badge-new">New</span>
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                        {% else %}
+                        <div class="product-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--secondary-color);color:var(--text-muted);">{{ product.name }}</div>
+                        {% endif %}
+                        <div class="product-actions">
+                            <form action="{% url 'add_to_cart' product.id %}" method="POST" class="action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn" data-add-to-cart="{{ product.id }}">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <circle cx="9" cy="21" r="1"></circle>
+                                        <circle cx="20" cy="21" r="1"></circle>
+                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                    </svg>
+                                    <span>Add to Cart</span>
+                                </button>
+                            </form>
+                            <button type="button" class="action-btn wishlist" data-wishlist="{{ product.id }}" aria-label="Add to wishlist">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price }}</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <div class="no-products" style="grid-column: 1 / -1; text-align: center; padding: var(--spacing-4xl);">
+                <p style="color: var(--text-muted);">No new arrivals at the moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-container">
-            <!-- Brand -->
-            <div class="footer-section">
-                <h2>logo</h2>
-                <p>
-                    Discover your style with our latest
-                    fashion collections.
-                </p>
+<!-- Promotional Banner -->
+<section class="promo-banner" aria-labelledby="promo-title">
+    <div class="promo-background">
+        <img src="{% static 'images/banners/promo.jpg' %}" alt="" class="promo-image" onerror="this.style.display='none'">
+    </div>
+    <div class="promo-content">
+        <span class="promo-label">COLLECTION PHILOSOPHY</span>
+        <h2 id="promo-title" class="promo-title"><em>Less, but better.</em></h2>
+        <p class="promo-description">Build your wardrobe around timeless essentials that transcend seasons and trends.</p>
+        <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg promo-btn">Discover More</a>
+    </div>
+</section>
+
+<!-- Best Sellers Section -->
+<section class="best-sellers-section" aria-labelledby="bestsellers-title">
+    <div class="container">
+        <header class="section-header">
+            <span class="section-label">Customer Favorites</span>
+            <h2 id="bestsellers-title" class="section-title">Best Sellers</h2>
+            <p class="section-description">Our most loved pieces, chosen by you.</p>
+        </header>
+        <div class="best-sellers-grid" role="list">
+            {% for product in best_sellers %}
+            <article class="product-card" role="listitem">
+                <a href="{% url 'product_detail' product.id %}" class="product-card-link">
+                    <div class="product-image-wrapper">
+                        {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}" class="product-image" loading="lazy">
+                        {% else %}
+                        <div class="product-placeholder" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--secondary-color);color:var(--text-muted);">{{ product.name }}</div>
+                        {% endif %}
+                        <div class="product-actions">
+                            <form action="{% url 'add_to_cart' product.id %}" method="POST" class="action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn" data-add-to-cart="{{ product.id }}">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <circle cx="9" cy="21" r="1"></circle>
+                                        <circle cx="20" cy="21" r="1"></circle>
+                                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                    </svg>
+                                    <span>Add to Cart</span>
+                                </button>
+                            </form>
+                            <button type="button" class="action-btn wishlist" data-wishlist="{{ product.id }}" aria-label="Add to wishlist">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <span class="product-category">{{ product.category }}</span>
+                        <h3 class="product-name">{{ product.name }}</h3>
+                        <div class="product-price">
+                            <span class="current-price">₹{{ product.price }}</span>
+                        </div>
+                    </div>
+                </a>
+            </article>
+            {% empty %}
+            <div class="no-products" style="grid-column: 1 / -1; text-align: center; padding: var(--spacing-4xl);">
+                <p style="color: var(--text-muted);">No best sellers at the moment.</p>
             </div>
-            <!-- Quick Links -->
-            <div class="footer-section">
-                <h3>Quick Links</h3>
-                <a href="/">Home</a>
-                <a href="/shop/">Shop</a>
-                <a href="/about/">About Us</a>
-                <a href="/contact/">Contact</a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Brand Story Section -->
+<section class="brand-story-section" id="about" aria-labelledby="brand-story-title">
+    <div class="container">
+        <div class="brand-story-grid">
+            <div class="brand-story-image">
+                <img src="{% static 'images/banners/brand-story.jpg' %}" alt="ALVERON Brand Story" onerror="this.style.display='none'">
             </div>
-            <!-- Customer Support -->
-            <div class="footer-section">
-                <h3>Customer Support</h3>
-                <a href="#">FAQs</a>
-                <a href="#">Shipping Policy</a>
-                <a href="#">Return Policy</a>
-                <a href="#">Privacy Policy</a>
-            </div>
-            <!-- Contact -->
-            <div class="footer-section">
-                <h3>Contact Us</h3>
-                <p>Email: support@example.com</p>
-                <p>Phone: +91 9876543210</p>
-                <p>Kerala, India</p>
+            <div class="brand-story-content">
+                <span class="brand-story-label">OUR PHILOSOPHY</span>
+                <h2 id="brand-story-title" class="brand-story-title">Designed for the Modern Individual</h2>
+                <p class="brand-story-description">ALVERON celebrates timeless design, everyday comfort, and effortless sophistication. We believe that true style isn't about following trends—it's about curating a wardrobe of pieces that work together seamlessly, season after season.</p>
+                <p class="brand-story-description">Every garment is thoughtfully designed with attention to detail, using premium fabrics that feel as good as they look. From the perfect weight of our cotton tees to the tailored fit of our shirts, each piece is made to become a staple in your daily rotation.</p>
+                <a href="#our-story" class="btn btn-secondary brand-story-btn">Learn More</a>
             </div>
         </div>
-        <!-- Copyright -->
-        <div class="footer-bottom">
-            <p>© 2026 STYLE. All Rights Reserved.</p>
+    </div>
+</section>
+
+<!-- Newsletter Section -->
+<section class="newsletter-section" id="newsletter" aria-labelledby="newsletter-title">
+    <div class="container">
+        <div class="newsletter-content">
+            <span class="newsletter-label">STAY CONNECTED</span>
+            <h2 id="newsletter-title" class="newsletter-title">Stay in Style</h2>
+            <p class="newsletter-description">Discover new arrivals, exclusive collections, and updates from ALVERON.</p>
+            <form class="newsletter-form" action="#" method="POST">
+                <input type="email" placeholder="Email address" aria-label="Email address" required>
+                <button type="submit" class="newsletter-submit" aria-label="Subscribe">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </button>
+            </form>
+            <p class="newsletter-note">By subscribing, you agree to our <a href="#privacy" style="color: inherit; text-decoration: underline;">Privacy Policy</a>.</p>
         </div>
-    </footer>
-
-    <script>
-        function openAccount() {
-            document.getElementById("accountPanel").classList.add("active");
-            document.getElementById("overlay").classList.add("active");
-        }
-        function closeAccount() {
-            document.getElementById("accountPanel").classList.remove("active");
-            document.getElementById("overlay").classList.remove("active");
-        }
-    </script>
-</body>
-
-</html>
+    </div>
+</section>
+{% endblock %}

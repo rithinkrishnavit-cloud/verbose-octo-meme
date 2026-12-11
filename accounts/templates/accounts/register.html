@@ -1,17 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>signup</title>
-</head>
+{% block title %}Register - ALVERON{% endblock %}
 
-<body>
-    <h2>User registration</h2>
+{% block meta_description %}Create your ALVERON account to enjoy faster checkout, order tracking, wishlist, and exclusive offers.{% endblock %}
 
-    <form action="" method="post">
-        {% csrf_token %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <header class="auth-header">
+                    <a href="{% url 'home' %}" class="auth-logo">
+                        <img src="{% static 'images/logo/logo-black.png' %}" alt="ALVERON">
+                    </a>
+                    <h1 class="auth-title">Create Account</h1>
+                    <p class="auth-subtitle">Join ALVERON for a personalized shopping experience</p>
+                </header>
+
+                {% if messages %}
+                <div class="messages" style="margin-bottom: var(--spacing-lg);">
+                    {% for message in messages %}
+                    <div class="message message-{{ message.tags }}" style="padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-sm); {% if message.tags == 'error' %}background: var(--error-bg); color: var(--error-color); border: 1px solid var(--error-color);{% elif message.tags == 'success' %}background: var(--success-bg); color: var(--success-color); border: 1px solid var(--success-color);{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <form class="auth-form" method="POST" action="{% url 'register' %}" novalidate>
+                    {% csrf_token %}
 
         <input type="text" name="name" placeholder="Name" required>
         <input type="email" name="email" placeholder="Email" id="" required>
@@ -19,8 +41,7 @@
         <button type="submit">Submit</button>
 
     </form>
-    <a href="{% url 'home' %}">home</a>
-    <a href="{% url 'user_login' %}">Login</a>
+    <a href="{% url 'user_logout' %}">logout</a>
 
 
 </body>

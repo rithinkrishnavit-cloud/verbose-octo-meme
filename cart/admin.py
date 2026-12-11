@@ -2,14 +2,15 @@ from django.contrib import admin
 from .models import Cart, CartItem
 
 
-# Register your models here.
-class CartCustom(admin.ModelAdmin):
-    list_display = ("user",)
+@admin.register(Cart)
+class CartAdmin(admin.ModelAdmin):
+    list_display = ("user", "session_key")
+    list_filter = ()
+    search_fields = ("user__username", "user__email", "session_key")
 
 
-class CartItemCustom(admin.ModelAdmin):
+@admin.register(CartItem)
+class CartItemAdmin(admin.ModelAdmin):
     list_display = ("cart", "product", "quantity")
-
-
-admin.site.register(Cart, CartCustom)
-admin.site.register(CartItem, CartItemCustom)
+    list_filter = ()
+    search_fields = ("product__name", "cart__user__username")

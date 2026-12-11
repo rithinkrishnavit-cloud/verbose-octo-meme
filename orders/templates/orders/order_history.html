@@ -1,163 +1,83 @@
+{% extends 'base.html' %}
 {% load static %}
-<!DOCTYPE html>
-<html>
 
-<head>
-    <title>Order History</title>
-    <link rel="stylesheet" href="{% static 'css/home.css' %}">
-    <link rel="stylesheet" href="{% static 'css/order_history.css' %}">
-</head>
+{% block title %}Order History - ALVERON{% endblock %}
 
-<body>
-    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+{% block meta_description %}View your order history and track deliveries.{% endblock %}
 
-    <nav class="navbar">
-        <div class="logo">
-            <a href="{% url 'home' %}">LOGO<span>.</span></a>
-        </div>
-        <div class="nav-actions">
-            <a href="{% url 'home' %}">
-                <re-icon icon="home6"></re-icon>
-            </a>
-            <button class="user-btn" onclick="openAccount()">
-                <re-icon icon="user2"></re-icon>
-            </button>
-            <a href="{% url 'cart' %}">
-                <re-icon icon="bag4"></re-icon>
-            </a>
-        </div>
-    </nav>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/orders.css' %}">
+{% endblock %}
 
-    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
-
-    <div class="account-panel" id="accountPanel">
-        <button class="close-btn" onclick="closeAccount()">×</button>
-        {% if user.is_authenticated %}
-        <div class="login-section">
-            <h2>WELCOME!</h2>
-            <br>
-            <h2>{{ user.first_name|default:user.username }}</h2>
-            <h5>{{ user.email|default:user.email }}</h5>
-            <p>You are successfully logged in.</p>
-            <br>
-            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
-        </div>
-        {% else %}
-        <div class="login-section">
-            <h2>LOGIN</h2>
-            <h3>Already have an account?</h3>
-            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
-            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
-        </div>
-        <div class="register-section">
-            <h3>DON'T HAVE AN ACCOUNT?</h3>
-            <p>Create your account now and get:</p>
-            <p>🎁 Exclusive Benefits</p>
-            <p>🛍️ Access to Sale Previews</p>
-            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
-        </div>
-        {% endif %}
-    </div>
-
-    <main class="order-history-container">
-        <div class="page-header">
-            <h1>My Orders</h1>
-            <p>View your order history and track deliveries</p>
-        </div>
+{% block content %}
+<section class="orders-section">
+    <div class="container">
+        <header class="orders-header">
+            <h1 class="orders-title">My Orders</h1>
+            <p class="orders-subtitle">View your order history and track deliveries</p>
+        </header>
 
         {% if orders %}
-        <div class="orders-list">
+        <div class="order-history-list" role="list" aria-label="Order history">
             {% for order in orders %}
-            <div class="order-card">
-                <div class="order-header">
+            <article class="order-card" role="listitem">
+                <header class="order-card-header">
                     <div class="order-info">
-                        <h3>{{ order.order_number }}</h3>
-                        <span class="order-date">{{ order.created_at|date:"M d, Y" }}</span>
+                        <h2 class="order-number">{{ order.order_number }}</h2>
+                        <time class="order-date" datetime="{{ order.created_at|date:'c' }}">{{ order.created_at|date:"M d, Y" }}</time>
                     </div>
                     <div class="order-status-group">
-                        <span class="status-badge status-{{ order.payment_status|lower }}">{{ order.payment_status }}</span>
-                        <span class="status-badge status-{{ order.status|lower }}">{{ order.status }}</span>
+                        <span class="status-badge {{ order.payment_status|lower }}">{{ order.payment_status }}</span>
+                        <span class="status-badge {{ order.status|lower }}">{{ order.status }}</span>
                     </div>
-                </div>
+                </header>
 
-                <div class="order-items-preview">
-                    {% for item in order.items.all|slice:":3" %}
-                    <div class="preview-item">
-                        {% if item.product.image %}
-                        <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">
+                <div class="order-card-body">
+                    <div class="order-items-preview" role="list" aria-label="Order items preview">
+                        {% for item in order.items.all|slice:":3" %}
+                        <div class="preview-item" role="listitem">
+                            {% if item.product.image %}
+                            <div class="preview-item-image">
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}">
+                            </div>
+                            {% endif %}
+                            <span class="preview-item-name">{{ item.product_name }} × {{ item.quantity }}</span>
+                        </div>
+                        {% endfor %}
+                        {% if order.items.count > 3 %}
+                        <span class="more-items">+{{ order.items.count|add:"-3" }} more item{{ order.items.count|add:"-3"|pluralize }}</span>
                         {% endif %}
-                        <span>{{ item.product_name }} × {{ item.quantity }}</span>
                     </div>
-                    {% endfor %}
-                    {% if order.items.count > 3 %}
-                    <span class="more-items">+{{ order.items.count|add:"-3" }} more item(s)</span>
-                    {% endif %}
                 </div>
 
-                <div class="order-footer">
+                <footer class="order-card-footer">
                     <div class="order-total">
-                        <span>Total</span>
-                        <strong>₹{{ order.total_amount }}</strong>
+                        <span class="order-total-label">Total</span>
+                        <span class="order-total-value">₹{{ order.total_amount }}</span>
                     </div>
-                    <a href="{% url 'order_detail' order.order_number %}" class="view-details-btn">
+                    <a href="{% url 'order_detail' order.order_number %}" class="btn btn-primary btn-view-details">
                         View Details
-                        <re-icon icon="arrow-right"></re-icon>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                            <polyline points="12 5 19 12 12 19"></polyline>
+                        </svg>
                     </a>
-                </div>
-            </div>
+                </footer>
+            </article>
             {% endfor %}
         </div>
         {% else %}
         <div class="empty-state">
-            <re-icon icon="bag"></re-icon>
-            <h2>No Orders Yet</h2>
-            <p>You haven't placed any orders yet.</p>
-            <a href="{% url 'home' %}" class="btn-primary">Start Shopping</a>
+            <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            </svg>
+            <h2 class="empty-state-title">No Orders Yet</h2>
+            <p class="empty-state-description">You haven't placed any orders yet.</p>
+            <a href="{% url 'product_list' %}" class="btn btn-primary btn-lg">Start Shopping</a>
         </div>
         {% endif %}
-    </main>
-
-    <footer class="footer">
-        <div class="footer-container">
-            <div class="footer-section">
-                <h2>logo</h2>
-                <p>Discover your style with our latest fashion collections.</p>
-            </div>
-            <div class="footer-section">
-                <h3>Quick Links</h3>
-                <a href="/">Home</a>
-                <a href="/shop/">Shop</a>
-                <a href="/about/">About Us</a>
-                <a href="/contact/">Contact</a>
-            </div>
-            <div class="footer-section">
-                <h3>Customer Support</h3>
-                <a href="#">FAQs</a>
-                <a href="#">Shipping Policy</a>
-                <a href="#">Return Policy</a>
-                <a href="#">Privacy Policy</a>
-            </div>
-            <div class="footer-section">
-                <h3>Contact Us</h3>
-                <p>Email: support@example.com</p>
-                <p>Phone: +91 9876543210</p>
-                <p>Kerala, India</p>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>© 2026 STYLE. All Rights Reserved.</p>
-        </div>
-    </footer>
-
-    <script>
-        function openAccount() {
-            document.getElementById("accountPanel").classList.add("active");
-            document.getElementById("overlay").classList.add("active");
-        }
-        function closeAccount() {
-            document.getElementById("accountPanel").classList.remove("active");
-            document.getElementById("overlay").classList.remove("active");
-        }
-    </script>
-</body>
-</html>
+    </div>
+</section>
+{% endblock %}

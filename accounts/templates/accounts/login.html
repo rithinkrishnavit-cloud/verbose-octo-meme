@@ -1,27 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
+{% extends 'base.html' %}
+{% load static %}
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
+{% block title %}Login - ALVERON{% endblock %}
 
-<body>
-    <h2>User login</h2>
+{% block meta_description %}Sign in to your ALVERON account to access your orders, wishlist, and personalized recommendations.{% endblock %}
 
-    <form action="" method="post">
-        {% csrf_token %}
-        <input type="email" placeholder="Email" name="email" required>
-        <input type="password" placeholder="Password" name="password" required>
-        <button type="submit">Login</button>
-    </form>
-    {% if error %}
-    <p>{{ error }}</p>
-    {% endif %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accounts.css' %}">
+{% endblock %}
 
-    <a href="{% url 'home' %}">home</a>
-    <a href="{% url 'register' %}">Register</a>
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <header class="auth-header">
+                    <a href="{% url 'home' %}" class="auth-logo">
+                        <img src="{% static 'images/logo/logo-black.png' %}" alt="ALVERON">
+                    </a>
+                    <h1 class="auth-title">Welcome Back</h1>
+                    <p class="auth-subtitle">Sign in to your account to continue</p>
+                </header>
+
+                {% if messages %}
+                <div class="messages" style="margin-bottom: var(--spacing-lg);">
+                    {% for message in messages %}
+                    <div class="message message-{{ message.tags }}" style="padding: var(--spacing-md); border-radius: var(--radius-md); margin-bottom: var(--spacing-sm); {% if message.tags == 'error' %}background: var(--error-bg); color: var(--error-color); border: 1px solid var(--error-color);{% elif message.tags == 'success' %}background: var(--success-bg); color: var(--success-color); border: 1px solid var(--success-color);{% endif %}">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+    <a href="{% url 'user_logout' %}">logout</a>
 
 </body>
 
