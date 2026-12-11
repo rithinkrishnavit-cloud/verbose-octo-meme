@@ -46,6 +46,11 @@
             <h5>{{ user.email|default:user.email }}</h5>
             <p>You are successfully logged in.</p>
             <br>
+            <a href="{% url 'order_history' %}" class="account-btn" style="background: #3e3e43;">
+                <re-icon icon="file-text2"></re-icon>
+                Order History
+            </a>
+            <br><br>
             <a href="{% url 'user_logout' %}" class="account-btn">
                 Logout
             </a>

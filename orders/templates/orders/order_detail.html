@@ -1,0 +1,421 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order #{{ order.order_number }} - My Store</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .detail-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .detail-header h1 {
+            font-size: 28px;
+            color: #3e3e43;
+        }
+        .detail-header .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #3e3e43;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+        .detail-header .back-link:hover {
+            color: #a19683;
+        }
+        .status-badges {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .status-pending { background: #fff8e1; color: #8a6d00; }
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; }
+        .status-processing { background: #e3f2fd; color: #1565c0; }
+        .status-shipped { background: #f3e5f5; color: #7b1fa2; }
+        .status-delivered { background: #e8f5e9; color: #2e7d32; }
+        .status-cancelled { background: #fdeaea; color: #c0392b; }
+        .payment-pending { background: #fff8e1; color: #8a6d00; }
+        .payment-paid { background: #e8f5e9; color: #2e7d32; }
+        .payment-failed { background: #fdeaea; color: #c0392b; }
+        .payment-refunded { background: #f3e5f5; color: #7b1fa2; }
+        .section-card {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 24px;
+        }
+        .section-card h2 {
+            font-size: 20px;
+            color: #3e3e43;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-item .label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .info-item .value {
+            font-size: 15px;
+            color: #3e3e43;
+            font-weight: 500;
+        }
+        .items-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .items-table th,
+        .items-table td {
+            padding: 14px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .items-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #3e3e43;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .items-table td {
+            font-size: 14px;
+            color: #3e3e43;
+        }
+        .items-table tr:last-child td {
+            border-bottom: none;
+        }
+        .product-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .product-image-small {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover;
+            background: #f3f3f3;
+        }
+        .product-name {
+            font-weight: 500;
+        }
+        .product-price {
+            color: #3e3e43;
+        }
+        .quantity {
+            color: #888;
+        }
+        .subtotal {
+            font-weight: 600;
+            color: #3e3e43;
+        }
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #3e3e43;
+            border-top: 2px solid #eeeeee;
+            margin-top: 8px;
+        }
+        .payment-details {
+            background: #fafafa;
+            border: 1px solid #eeeeee;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .payment-details .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .payment-details .detail-row:last-child {
+            border-bottom: none;
+        }
+        .payment-details .label {
+            color: #888;
+            font-size: 14px;
+        }
+        .payment-details .value {
+            font-weight: 500;
+            color: #3e3e43;
+            font-size: 14px;
+        }
+        @media (max-width: 600px) {
+            .detail-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .items-table th:nth-child(3),
+            .items-table td:nth-child(3),
+            .items-table th:nth-child(4),
+            .items-table td:nth-child(4) {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}"><re-icon icon="home6"></re-icon></a>
+            <button class="user-btn" onclick="openAccount()"><re-icon icon="user2"></re-icon></button>
+            <a href="{% url 'cart' %}"><re-icon icon="bag4"></re-icon></a>
+        </div>
+    </nav>
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="detail-container">
+        <div class="detail-header">
+            <div>
+                <a href="{% url 'order_history' %}" class="back-link">
+                    <re-icon icon="arrow-left2"></re-icon>
+                    Back to Orders
+                </a>
+                <h1>Order #{{ order.order_number }}</h1>
+            </div>
+            <div class="status-badges">
+                <span class="status-badge status-{{ order.status|lower }}">
+                    <re-icon icon="tag2"></re-icon>
+                    {{ order.get_status_display }}
+                </span>
+                <span class="status-badge payment-{{ order.payment_status|lower }}">
+                    <re-icon icon="credit-card2"></re-icon>
+                    {{ order.get_payment_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Order Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span class="label">Order Number</span>
+                    <span class="value">{{ order.order_number }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Order Date</span>
+                    <span class="value">{{ order.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Transaction ID</span>
+                    <span class="value">{{ order.payment.transaction_id }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Payment Method</span>
+                    <span class="value">{{ order.payment.payment_method }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Delivery Address</h2>
+            <div class="info-grid">
+                <div class="info-item" style="grid-column: 1 / -1;">
+                    <span class="label">Full Name</span>
+                    <span class="value">{{ order.full_name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Email</span>
+                    <span class="value">{{ order.email }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="label">Phone</span>
+                    <span class="value">{{ order.phone }}</span>
+                </div>
+                <div class="info-item" style="grid-column: 1 / -1;">
+                    <span class="label">Address</span>
+                    <span class="value">{{ order.address }}, {{ order.city }}, {{ order.state }} - {{ order.postal_code }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Order Items</h2>
+            <table class="items-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items.all %}
+                    <tr>
+                        <td>
+                            <div class="product-info">
+                                {% if item.product and item.product.image %}
+                                <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" class="product-image-small">
+                                {% else %}
+                                <div class="product-image-small" style="background: #f3f3f3; display: flex; align-items: center; justify-content: center;">
+                                    <re-icon icon="image2" style="font-size: 20px; color: #aaa;"></re-icon>
+                                </div>
+                                {% endif %}
+                                <span class="product-name">{{ item.product_name }}</span>
+                            </div>
+                        </td>
+                        <td class="product-price">{{ order.payment.currency }} {{ item.product_price|floatformat:2 }}</td>
+                        <td class="quantity">{{ item.quantity }}</td>
+                        <td class="subtotal">{{ order.payment.currency }} {{ item.subtotal|floatformat:2 }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <div class="total-row">
+                <span>Total</span>
+                <span>{{ order.payment.currency }} {{ order.total_amount|floatformat:2 }}</span>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <h2>Payment Details</h2>
+            <div class="payment-details">
+                <div class="detail-row">
+                    <span class="label">Transaction ID</span>
+                    <span class="value">{{ order.payment.transaction_id }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Amount</span>
+                    <span class="value">{{ order.payment.currency }} {{ order.payment.amount|floatformat:2 }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Currency</span>
+                    <span class="value">{{ order.payment.currency }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment Method</span>
+                    <span class="value">{{ order.payment.payment_method }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment Status</span>
+                    <span class="value">
+                        <span class="status-badge payment-{{ order.payment.status|lower }}">{{ order.payment.get_status_display }}</span>
+                    </span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment Date</span>
+                    <span class="value">{{ order.payment.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+    </script>
+</body>
+</html>

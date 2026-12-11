@@ -1,0 +1,308 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History - My Store</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .history-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .history-header {
+            margin-bottom: 30px;
+        }
+        .history-header h1 {
+            font-size: 32px;
+            color: #3e3e43;
+            margin-bottom: 8px;
+        }
+        .history-header p {
+            color: #888;
+            font-size: 16px;
+        }
+        .orders-table-container {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .orders-table th,
+        .orders-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .orders-table th {
+            background: #fafafa;
+            font-weight: 600;
+            color: #3e3e43;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .orders-table td {
+            font-size: 14px;
+            color: #3e3e43;
+        }
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+        .orders-table tr:hover td {
+            background: #fafafa;
+        }
+        .order-number {
+            font-weight: 600;
+            color: #3e3e43;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .status-pending { background: #fff8e1; color: #8a6d00; }
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; }
+        .status-processing { background: #e3f2fd; color: #1565c0; }
+        .status-shipped { background: #f3e5f5; color: #7b1fa2; }
+        .status-delivered { background: #e8f5e9; color: #2e7d32; }
+        .status-cancelled { background: #fdeaea; color: #c0392b; }
+        .payment-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .payment-pending { background: #fff8e1; color: #8a6d00; }
+        .payment-paid { background: #e8f5e9; color: #2e7d32; }
+        .payment-failed { background: #fdeaea; color: #c0392b; }
+        .payment-refunded { background: #f3e5f5; color: #7b1fa2; }
+        .amount {
+            font-weight: 600;
+            color: #3e3e43;
+        }
+        .date {
+            color: #888;
+            font-size: 13px;
+        }
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            background: #3e3e43;
+            color: white;
+            border-radius: 6px;
+            font-size: 13px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .action-btn:hover {
+            background: #a19683;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+        .empty-state re-icon {
+            font-size: 64px;
+            color: #ddd;
+            margin-bottom: 20px;
+        }
+        .empty-state h2 {
+            font-size: 24px;
+            color: #3e3e43;
+            margin-bottom: 12px;
+        }
+        .empty-state p {
+            color: #888;
+            margin-bottom: 24px;
+        }
+        .empty-state .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: #3e3e43;
+            color: white;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .empty-state .btn:hover {
+            background: #a19683;
+        }
+        @media (max-width: 768px) {
+            .orders-table-container {
+                overflow-x: auto;
+            }
+            .orders-table {
+                min-width: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}"><re-icon icon="home6"></re-icon></a>
+            <button class="user-btn" onclick="openAccount()"><re-icon icon="user2"></re-icon></button>
+            <a href="{% url 'cart' %}"><re-icon icon="bag4"></re-icon></a>
+        </div>
+    </nav>
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="history-container">
+        <div class="history-header">
+            <h1>Order History</h1>
+            <p>View and track all your orders</p>
+        </div>
+
+        {% if orders %}
+        <div class="orders-table-container">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Order Number</th>
+                        <th>Date</th>
+                        <th>Total</th>
+                        <th>Order Status</th>
+                        <th>Payment Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td>
+                            <span class="order-number">{{ order.order_number }}</span>
+                        </td>
+                        <td>
+                            <span class="date">{{ order.created_at|date:"M d, Y" }}</span>
+                            <br>
+                            <span class="date">{{ order.created_at|date:"H:i" }}</span>
+                        </td>
+                        <td>
+                            <span class="amount">{{ order.payment.currency }} {{ order.total_amount|floatformat:2 }}</span>
+                        </td>
+                        <td>
+                            <span class="status-badge status-{{ order.status|lower }}">{{ order.get_status_display }}</span>
+                        </td>
+                        <td>
+                            <span class="payment-badge payment-{{ order.payment_status|lower }}">{{ order.get_payment_status_display }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'order_detail' order.order_number %}" class="action-btn">
+                                <re-icon icon="eye2"></re-icon>
+                                View Details
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <re-icon icon="bag4"></re-icon>
+            <h2>No Orders Yet</h2>
+            <p>You haven't placed any orders yet. Start shopping to see your order history here.</p>
+            <a href="{% url 'home' %}" class="btn">
+                <re-icon icon="home6"></re-icon>
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+    </script>
+</body>
+</html>

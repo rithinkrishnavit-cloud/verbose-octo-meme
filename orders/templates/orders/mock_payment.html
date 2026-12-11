@@ -1,0 +1,345 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mock Payment Gateway - My Store</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .payment-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .payment-card {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .payment-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .payment-header .gateway-badge {
+            display: inline-block;
+            background: #f0f0f0;
+            color: #888;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            margin-bottom: 16px;
+        }
+        .payment-header h1 {
+            font-size: 28px;
+            color: #3e3e43;
+            margin-bottom: 8px;
+        }
+        .payment-header p {
+            color: #888;
+            font-size: 15px;
+        }
+        .order-info {
+            background: #fafafa;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .order-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .order-info-row:last-child {
+            border-bottom: none;
+        }
+        .order-info-row .label {
+            color: #888;
+            font-size: 14px;
+        }
+        .order-info-row .value {
+            font-weight: 500;
+            color: #3e3e43;
+            font-size: 14px;
+        }
+        .amount-display {
+            text-align: center;
+            padding: 25px;
+            background: linear-gradient(135deg, #3e3e43 0%, #5a5a60 100%);
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+        .amount-display .currency {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .amount-display .amount {
+            font-size: 48px;
+            font-weight: 700;
+            color: white;
+            line-height: 1;
+            margin-top: 8px;
+        }
+        .payment-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .payment-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+        }
+        .payment-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .payment-btn.success {
+            background: #39845b;
+            color: white;
+        }
+        .payment-btn.success:hover:not(:disabled) {
+            background: #2d6b48;
+        }
+        .payment-btn.failed {
+            background: #c0392b;
+            color: white;
+        }
+        .payment-btn.failed:hover:not(:disabled) {
+            background: #a02d22;
+        }
+        .payment-btn.cancel {
+            background: #f0f0f0;
+            color: #666;
+            border: 1px solid #ddd;
+        }
+        .payment-btn.cancel:hover:not(:disabled) {
+            background: #e0e0e0;
+        }
+        .payment-btn re-icon {
+            font-size: 20px;
+        }
+        .btn-loader {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        .btn-loader.visible {
+            display: block;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .disclaimer {
+            margin-top: 30px;
+            padding: 16px;
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #8a6d00;
+            text-align: center;
+        }
+        .disclaimer re-icon {
+            margin-right: 6px;
+            vertical-align: middle;
+        }
+        @media (max-width: 480px) {
+            .payment-card {
+                padding: 24px;
+            }
+            .amount-display .amount {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}"><re-icon icon="home6"></re-icon></a>
+            <button class="user-btn" onclick="openAccount()"><re-icon icon="user2"></re-icon></button>
+            <a href="{% url 'cart' %}"><re-icon icon="bag4"></re-icon></a>
+        </div>
+    </nav>
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="payment-container">
+        <div class="payment-card">
+            <div class="payment-header">
+                <div class="gateway-badge">MOCK PAYMENT GATEWAY</div>
+                <h1>Complete Your Payment</h1>
+                <p>Order <strong>#{{ order.order_number }}</strong></p>
+            </div>
+
+            <div class="order-info">
+                <div class="order-info-row">
+                    <span class="label">Order Number</span>
+                    <span class="value">{{ order.order_number }}</span>
+                </div>
+                <div class="order-info-row">
+                    <span class="label">Transaction ID</span>
+                    <span class="value">{{ payment.transaction_id }}</span>
+                </div>
+                <div class="order-info-row">
+                    <span class="label">Payment Method</span>
+                    <span class="value">{{ payment.payment_method }}</span>
+                </div>
+                <div class="order-info-row">
+                    <span class="label">Status</span>
+                    <span class="value">{{ payment.get_status_display }}</span>
+                </div>
+            </div>
+
+            <div class="amount-display">
+                <div class="currency">{{ payment.currency }}</div>
+                <div class="amount">{{ payment.amount|floatformat:2 }}</div>
+            </div>
+
+            <div class="payment-options">
+                <form method="POST" action="{% url 'process_payment' 'success' order.order_number %}">
+                    {% csrf_token %}
+                    <button type="submit" class="payment-btn success" id="successBtn">
+                        <re-icon icon="check2"></re-icon>
+                        <span>Pay Successfully</span>
+                        <div class="btn-loader" id="successLoader"></div>
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'process_payment' 'failed' order.order_number %}">
+                    {% csrf_token %}
+                    <button type="submit" class="payment-btn failed" id="failedBtn">
+                        <re-icon icon="x2"></re-icon>
+                        <span>Simulate Payment Failure</span>
+                        <div class="btn-loader" id="failedLoader"></div>
+                    </button>
+                </form>
+
+                <form method="POST" action="{% url 'process_payment' 'cancel' order.order_number %}">
+                    {% csrf_token %}
+                    <button type="submit" class="payment-btn cancel" id="cancelBtn">
+                        <re-icon icon="arrow-left2"></re-icon>
+                        <span>Cancel Payment</span>
+                        <div class="btn-loader" id="cancelLoader"></div>
+                    </button>
+                </form>
+            </div>
+
+            <div class="disclaimer">
+                <re-icon icon="info2"></re-icon>
+                <strong>Note:</strong> This is a simulated payment gateway for learning and portfolio demonstration.
+                No real money is transferred. No actual payment processing occurs.
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        document.querySelectorAll('.payment-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const loader = this.querySelector('.btn-loader');
+                const text = this.querySelector('span');
+                this.disabled = true;
+                if (loader) loader.classList.add('visible');
+                if (text) text.textContent = 'Processing...';
+            });
+        });
+    </script>
+</body>
+</html>

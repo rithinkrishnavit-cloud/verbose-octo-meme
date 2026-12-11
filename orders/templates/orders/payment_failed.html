@@ -1,0 +1,294 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Failed - My Store</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .failed-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 60px 20px;
+            text-align: center;
+        }
+        .failed-card {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 16px;
+            padding: 50px 40px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        }
+        .failed-icon {
+            width: 100px;
+            height: 100px;
+            background: #fdeaea;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+        }
+        .failed-icon re-icon {
+            font-size: 50px;
+            color: #c0392b;
+        }
+        .failed-card h1 {
+            font-size: 32px;
+            color: #3e3e43;
+            margin-bottom: 12px;
+        }
+        .failed-card .subtitle {
+            color: #888;
+            font-size: 16px;
+            margin-bottom: 40px;
+        }
+        .order-details {
+            background: #fafafa;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .order-details h3 {
+            font-size: 16px;
+            color: #3e3e43;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-row .label {
+            color: #888;
+            font-size: 14px;
+        }
+        .detail-row .value {
+            font-weight: 500;
+            color: #3e3e43;
+            font-size: 14px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: inherit;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-primary {
+            background: #3e3e43;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #a19683;
+        }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #3e3e43;
+            border: 1px solid #ddd;
+        }
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        .help-text {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #8a6d00;
+            text-align: left;
+        }
+        .help-text h4 {
+            margin-bottom: 12px;
+            color: #3e3e43;
+        }
+        .help-text ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .help-text li {
+            margin-bottom: 8px;
+        }
+        @media (max-width: 480px) {
+            .failed-card {
+                padding: 30px 20px;
+            }
+            .btn-group {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}"><re-icon icon="home6"></re-icon></a>
+            <button class="user-btn" onclick="openAccount()"><re-icon icon="user2"></re-icon></button>
+            <a href="{% url 'cart' %}"><re-icon icon="bag4"></re-icon></a>
+        </div>
+    </nav>
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="failed-container">
+        <div class="failed-card">
+            <div class="failed-icon">
+                <re-icon icon="x2"></re-icon>
+            </div>
+            <h1>Payment Failed</h1>
+            <p class="subtitle">We couldn't process your payment. Your order has been cancelled.</p>
+
+            {% if order %}
+            <div class="order-details">
+                <h3>Order Details</h3>
+                <div class="detail-row">
+                    <span class="label">Order Number</span>
+                    <span class="value">{{ order.order_number }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Transaction ID</span>
+                    <span class="value">{{ order.payment.transaction_id }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Amount</span>
+                    <span class="value">{{ order.payment.currency }} {{ order.payment.amount|floatformat:2 }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Payment Status</span>
+                    <span class="value">{{ order.payment.get_status_display }}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="label">Order Status</span>
+                    <span class="value">{{ order.get_status_display }}</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="btn-group">
+                <a href="{% url 'cart' %}" class="btn btn-primary">
+                    <re-icon icon="arrow-left2"></re-icon>
+                    Return to Cart
+                </a>
+                <a href="{% url 'home' %}" class="btn btn-secondary">
+                    <re-icon icon="home6"></re-icon>
+                    Continue Shopping
+                </a>
+            </div>
+
+            <div class="help-text">
+                <h4><re-icon icon="info2"></re-icon> What happened?</h4>
+                <ul>
+                    <li>Your payment was not completed successfully.</li>
+                    <li>No money has been charged to your account.</li>
+                    <li>Your cart items are still saved - you can try again.</li>
+                    <li>Product stock has not been deducted.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+    </script>
+</body>
+</html>

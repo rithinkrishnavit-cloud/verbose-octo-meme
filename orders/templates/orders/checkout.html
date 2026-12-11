@@ -1,0 +1,389 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - My Store</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <style>
+        .checkout-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .checkout-grid {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 40px;
+        }
+        .checkout-form {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 30px;
+        }
+        .checkout-form h2 {
+            font-size: 24px;
+            color: #3e3e43;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #3e3e43;
+            margin-bottom: 8px;
+        }
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            transition: 0.3s;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #3e3e43;
+            box-shadow: 0 0 0 3px rgba(62, 62, 67, 0.1);
+        }
+        .form-group input.error,
+        .form-group textarea.error {
+            border-color: #c0392b;
+        }
+        .error-message {
+            color: #c0392b;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        .error-message.visible {
+            display: block;
+        }
+        .order-summary {
+            background: #ffffff;
+            border: 1px solid #eeeeee;
+            border-radius: 12px;
+            padding: 30px;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .order-summary h2 {
+            font-size: 24px;
+            color: #3e3e43;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eeeeee;
+        }
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+        .summary-item .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .summary-item .item-name {
+            font-size: 14px;
+            color: #3e3e43;
+        }
+        .summary-item .item-qty {
+            font-size: 12px;
+            color: #888;
+        }
+        .summary-item .item-price {
+            font-size: 14px;
+            font-weight: 500;
+            color: #3e3e43;
+        }
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 0;
+            border-top: 2px solid #eeeeee;
+            margin-top: 10px;
+        }
+        .summary-total .total-label {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3e3e43;
+        }
+        .summary-total .total-amount {
+            font-size: 20px;
+            font-weight: 700;
+            color: #3e3e43;
+        }
+        .place-order-btn {
+            width: 100%;
+            padding: 15px;
+            background: #3e3e43;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 20px;
+        }
+        .place-order-btn:hover {
+            background: #a19683;
+        }
+        .place-order-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+        }
+        .secure-notice {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 15px;
+            font-size: 12px;
+            color: #888;
+        }
+        .secure-notice re-icon {
+            color: #39845b;
+        }
+        @media (max-width: 900px) {
+            .checkout-grid {
+                grid-template-columns: 1fr;
+            }
+            .order-summary {
+                position: static;
+            }
+        }
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script src="https://unpkg.com/reicon@latest/cdn/reicon.js"></script>
+
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="logo">
+            <a href="{% url 'home' %}">LOGO<span>.</span></a>
+        </div>
+        <div class="nav-actions">
+            <a href="{% url 'home' %}"><re-icon icon="home6"></re-icon></a>
+            <button class="user-btn" onclick="openAccount()"><re-icon icon="user2"></re-icon></button>
+            <a href="{% url 'cart' %}"><re-icon icon="bag4"></re-icon></a>
+        </div>
+    </nav>
+    <div class="overlay" id="overlay" onclick="closeAccount()"></div>
+    <div class="account-panel" id="accountPanel">
+        <button class="close-btn" onclick="closeAccount()">×</button>
+        {% if user.is_authenticated %}
+        <div class="login-section">
+            <h2>WELCOME!</h2>
+            <br>
+            <h2>{{ user.first_name|default:user.username }}</h2>
+            <h5>{{ user.email|default:user.email }}</h5>
+            <p>You are successfully logged in.</p>
+            <br>
+            <a href="{% url 'user_logout' %}" class="account-btn">Logout</a>
+        </div>
+        {% else %}
+        <div class="login-section">
+            <h2>LOGIN</h2>
+            <h3>Already have an account?</h3>
+            <p>Sign in for a personalized experience and access to all your benefits and offers.</p>
+            <a href="{% url 'user_login' %}" class="account-btn">Login</a>
+        </div>
+        <div class="register-section">
+            <h3>DON'T HAVE AN ACCOUNT?</h3>
+            <p>Create your account now and get:</p>
+            <p>🎁 Exclusive Benefits</p>
+            <p>🛍️ Access to Sale Previews</p>
+            <a href="{% url 'register' %}" class="account-btn">Create an account</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="checkout-container">
+        <h1 style="margin-bottom: 30px; color: #3e3e43;">Checkout</h1>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="checkout-grid">
+            <form class="checkout-form" method="POST" action="{% url 'checkout' %}" id="checkoutForm">
+                {% csrf_token %}
+                <h2>Delivery Details</h2>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_full_name">Full Name <span style="color: #c0392b;">*</span></label>
+                        <input type="text" id="id_full_name" name="full_name" required
+                               value="{{ form_data.full_name|default:user.first_name }}">
+                        {% if errors.full_name %}
+                        <div class="error-message visible">{{ errors.full_name }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_email">Email <span style="color: #c0392b;">*</span></label>
+                        <input type="email" id="id_email" name="email" required
+                               value="{{ form_data.email|default:user.email }}">
+                        {% if errors.email %}
+                        <div class="error-message visible">{{ errors.email }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_phone">Phone Number <span style="color: #c0392b;">*</span></label>
+                    <input type="tel" id="id_phone" name="phone" required
+                           value="{{ form_data.phone|default:'' }}">
+                    {% if errors.phone %}
+                    <div class="error-message visible">{{ errors.phone }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="id_address">Address <span style="color: #c0392b;">*</span></label>
+                    <textarea id="id_address" name="address" rows="3" required>{{ form_data.address|default:'' }}</textarea>
+                    {% if errors.address %}
+                    <div class="error-message visible">{{ errors.address }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="id_city">City <span style="color: #c0392b;">*</span></label>
+                        <input type="text" id="id_city" name="city" required
+                               value="{{ form_data.city|default:'' }}">
+                        {% if errors.city %}
+                        <div class="error-message visible">{{ errors.city }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="id_state">State <span style="color: #c0392b;">*</span></label>
+                        <input type="text" id="id_state" name="state" required
+                               value="{{ form_data.state|default:'' }}">
+                        {% if errors.state %}
+                        <div class="error-message visible">{{ errors.state }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="id_postal_code">Postal Code <span style="color: #c0392b;">*</span></label>
+                    <input type="text" id="id_postal_code" name="postal_code" required
+                           value="{{ form_data.postal_code|default:'' }}">
+                    {% if errors.postal_code %}
+                    <div class="error-message visible">{{ errors.postal_code }}</div>
+                    {% endif %}
+                </div>
+
+                <button type="submit" class="place-order-btn">Place Order & Pay</button>
+
+                <div class="secure-notice">
+                    <re-icon icon="shield3"></re-icon>
+                    <span>Secure checkout - Your information is protected</span>
+                </div>
+            </form>
+
+            <div class="order-summary">
+                <h2>Order Summary</h2>
+
+                {% for item in cart_items %}
+                <div class="summary-item">
+                    <div class="item-info">
+                        <span class="item-name">{{ item.product.name }}</span>
+                        <span class="item-qty">Qty: {{ item.quantity }}</span>
+                    </div>
+                    <span class="item-price">₹{{ item.product.price|floatformat:2 }}</span>
+                </div>
+                {% endfor %}
+
+                <div class="summary-total">
+                    <span class="total-label">Total</span>
+                    <span class="total-amount">₹{{ total|floatformat:2 }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-section">
+                <h2>logo</h2>
+                <p>Discover your style with our latest fashion collections.</p>
+            </div>
+            <div class="footer-section">
+                <h3>Quick Links</h3>
+                <a href="/">Home</a>
+                <a href="/shop/">Shop</a>
+                <a href="/about/">About Us</a>
+                <a href="/contact/">Contact</a>
+            </div>
+            <div class="footer-section">
+                <h3>Customer Support</h3>
+                <a href="#">FAQs</a>
+                <a href="#">Shipping Policy</a>
+                <a href="#">Return Policy</a>
+                <a href="#">Privacy Policy</a>
+            </div>
+            <div class="footer-section">
+                <h3>Contact Us</h3>
+                <p>Email: support@example.com</p>
+                <p>Phone: +91 9876543210</p>
+                <p>Kerala, India</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>© 2026 STYLE. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script>
+        function openAccount() {
+            document.getElementById("accountPanel").classList.add("active");
+            document.getElementById("overlay").classList.add("active");
+        }
+        function closeAccount() {
+            document.getElementById("accountPanel").classList.remove("active");
+            document.getElementById("overlay").classList.remove("active");
+        }
+
+        document.getElementById('checkoutForm').addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('.place-order-btn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Processing...';
+        });
+    </script>
+</body>
+</html>
