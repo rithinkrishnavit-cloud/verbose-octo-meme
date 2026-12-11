@@ -4,7 +4,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from django.db import transaction
 from django.contrib import messages
-from django.http import HttpResponseForbidden
+from django.http import HttpResponseForbidden, JsonResponse
 from products.models import Products
 from cart.models import Cart, CartItem
 from .models import Order, OrderItem, Payment
@@ -151,27 +151,46 @@ def process_payment(request, action, order_number):
     order = get_object_or_404(Order, order_number=order_number, user=request.user)
     payment = get_object_or_404(Payment, order=order)
 
+    is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.content_type == 'application/json'
+
     if payment.status == 'Successful':
+        if is_ajax:
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Payment already processed successfully.',
+                'redirect_url': '/orders/payment/success/'
+            })
         messages.info(request, "This payment has already been processed successfully.")
         return redirect('payment_success')
 
     if payment.status == 'Failed' and action != 'cancel':
+        if is_ajax:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'This payment has already failed. Please create a new order.',
+                'redirect_url': '/orders/payment/failed/'
+            }, status=400)
         messages.error(request, "This payment has already failed. Please create a new order.")
         return redirect('payment_failed')
 
     if action == 'success':
-        return process_successful_payment(request, order, payment)
+        return process_successful_payment(request, order, payment, is_ajax)
     elif action == 'failed':
-        return process_failed_payment(request, order, payment)
+        return process_failed_payment(request, order, payment, is_ajax)
     elif action == 'cancel':
-        return process_cancelled_payment(request, order, payment)
+        return process_cancelled_payment(request, order, payment, is_ajax)
     else:
+        if is_ajax:
+            return JsonResponse({
+                'status': 'error',
+                'message': 'Invalid payment action.'
+            }, status=400)
         messages.error(request, "Invalid payment action.")
         return redirect('mock_payment', order_number=order_number)
 
 
 @transaction.atomic
-def process_successful_payment(request, order, payment):
+def process_successful_payment(request, order, payment, is_ajax=False):
     try:
         with transaction.atomic():
             order_items = order.items.select_related('product').all()
@@ -194,16 +213,28 @@ def process_successful_payment(request, order, payment):
             cart = get_cart(request)
             CartItem.objects.filter(cart=cart).delete()
 
+        if is_ajax:
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Payment completed successfully.',
+                'redirect_url': '/orders/payment/success/'
+            })
+
         messages.success(request, "Payment successful! Your order has been confirmed.")
         return redirect('payment_success')
 
     except Exception as e:
+        if is_ajax:
+            return JsonResponse({
+                'status': 'error',
+                'message': f'Payment processing failed: {str(e)}'
+            }, status=400)
         messages.error(request, f"Payment processing failed: {str(e)}")
         return redirect('mock_payment', order_number=order.order_number)
 
 
 @transaction.atomic
-def process_failed_payment(request, order, payment):
+def process_failed_payment(request, order, payment, is_ajax=False):
     try:
         with transaction.atomic():
             payment.status = 'Failed'
@@ -212,17 +243,29 @@ def process_failed_payment(request, order, payment):
             order.payment_status = 'Failed'
             order.status = 'Cancelled'
             order.save()
+
+        if is_ajax:
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Payment failed. Your order has been cancelled.',
+                'redirect_url': '/orders/payment/failed/'
+            })
 
         messages.error(request, "Payment failed. Your order has been cancelled.")
         return redirect('payment_failed')
 
     except Exception as e:
+        if is_ajax:
+            return JsonResponse({
+                'status': 'error',
+                'message': f'Error processing payment: {str(e)}'
+            }, status=400)
         messages.error(request, f"Error processing payment: {str(e)}")
         return redirect('mock_payment', order_number=order.order_number)
 
 
 @transaction.atomic
-def process_cancelled_payment(request, order, payment):
+def process_cancelled_payment(request, order, payment, is_ajax=False):
     try:
         with transaction.atomic():
             payment.status = 'Failed'
@@ -232,10 +275,22 @@ def process_cancelled_payment(request, order, payment):
             order.status = 'Cancelled'
             order.save()
 
+        if is_ajax:
+            return JsonResponse({
+                'status': 'success',
+                'message': 'Payment cancelled. Your order has been cancelled.',
+                'redirect_url': '/orders/payment/failed/'
+            })
+
         messages.warning(request, "Payment cancelled. Your order has been cancelled.")
         return redirect('payment_failed')
 
     except Exception as e:
+        if is_ajax:
+            return JsonResponse({
+                'status': 'error',
+                'message': f'Error processing cancellation: {str(e)}'
+            }, status=400)
         messages.error(request, f"Error processing cancellation: {str(e)}")
         return redirect('mock_payment', order_number=order.order_number)
 

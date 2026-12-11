@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mock Payment Gateway - My Store</title>
+    <meta name="csrf-token" content="{{ csrf_token }}">
     <link rel="stylesheet" href="{% static 'css/home.css' %}">
     <style>
         .payment-container {
@@ -165,6 +166,19 @@
             margin-right: 6px;
             vertical-align: middle;
         }
+        .error-message {
+            display: none;
+            padding: 12px 16px;
+            background: #fdeaea;
+            border: 1px solid #f5c6cb;
+            border-radius: 8px;
+            color: #c0392b;
+            font-size: 14px;
+            margin-top: 16px;
+        }
+        .error-message.visible {
+            display: block;
+        }
         @media (max-width: 480px) {
             .payment-card {
                 padding: 24px;
@@ -252,33 +266,26 @@
             </div>
 
             <div class="payment-options">
-                <form method="POST" action="{% url 'process_payment' 'success' order.order_number %}">
-                    {% csrf_token %}
-                    <button type="submit" class="payment-btn success" id="successBtn">
-                        <re-icon icon="check2"></re-icon>
-                        <span>Pay Successfully</span>
-                        <div class="btn-loader" id="successLoader"></div>
-                    </button>
-                </form>
+                <button type="button" class="payment-btn success" data-action="success" data-order-number="{{ order.order_number }}" data-url="{% url 'process_payment' 'success' order.order_number %}">
+                    <re-icon icon="check2"></re-icon>
+                    <span>Pay Successfully</span>
+                    <div class="btn-loader"></div>
+                </button>
 
-                <form method="POST" action="{% url 'process_payment' 'failed' order.order_number %}">
-                    {% csrf_token %}
-                    <button type="submit" class="payment-btn failed" id="failedBtn">
-                        <re-icon icon="x2"></re-icon>
-                        <span>Simulate Payment Failure</span>
-                        <div class="btn-loader" id="failedLoader"></div>
-                    </button>
-                </form>
+                <button type="button" class="payment-btn failed" data-action="failed" data-order-number="{{ order.order_number }}" data-url="{% url 'process_payment' 'failed' order.order_number %}">
+                    <re-icon icon="x2"></re-icon>
+                    <span>Simulate Payment Failure</span>
+                    <div class="btn-loader"></div>
+                </button>
 
-                <form method="POST" action="{% url 'process_payment' 'cancel' order.order_number %}">
-                    {% csrf_token %}
-                    <button type="submit" class="payment-btn cancel" id="cancelBtn">
-                        <re-icon icon="arrow-left2"></re-icon>
-                        <span>Cancel Payment</span>
-                        <div class="btn-loader" id="cancelLoader"></div>
-                    </button>
-                </form>
+                <button type="button" class="payment-btn cancel" data-action="cancel" data-order-number="{{ order.order_number }}" data-url="{% url 'process_payment' 'cancel' order.order_number %}">
+                    <re-icon icon="arrow-left2"></re-icon>
+                    <span>Cancel Payment</span>
+                    <div class="btn-loader"></div>
+                </button>
             </div>
+
+            <div class="error-message" id="errorMessage"></div>
 
             <div class="disclaimer">
                 <re-icon icon="info2"></re-icon>
@@ -331,13 +338,118 @@
             document.getElementById("overlay").classList.remove("active");
         }
 
-        document.querySelectorAll('.payment-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const loader = this.querySelector('.btn-loader');
-                const text = this.querySelector('span');
-                this.disabled = true;
+        // Get CSRF token from meta tag or cookie
+        function getCsrfToken() {
+            // Try to get from meta tag first
+            const metaToken = document.querySelector('meta[name="csrf-token"]');
+            if (metaToken) {
+                return metaToken.getAttribute('content');
+            }
+            // Fallback to cookie
+            const name = 'csrftoken';
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('visible');
+        }
+
+        function hideError() {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.classList.remove('visible');
+        }
+
+        function setButtonLoading(button, isLoading) {
+            const loader = button.querySelector('.btn-loader');
+            const text = button.querySelector('span');
+            if (isLoading) {
+                button.disabled = true;
                 if (loader) loader.classList.add('visible');
                 if (text) text.textContent = 'Processing...';
+            } else {
+                button.disabled = false;
+                if (loader) loader.classList.remove('visible');
+                if (text) {
+                    const action = button.dataset.action;
+                    if (action === 'success') text.textContent = 'Pay Successfully';
+                    else if (action === 'failed') text.textContent = 'Simulate Payment Failure';
+                    else if (action === 'cancel') text.textContent = 'Cancel Payment';
+                }
+            }
+        }
+
+        function setAllButtonsDisabled(disabled) {
+            document.querySelectorAll('.payment-btn').forEach(btn => {
+                btn.disabled = disabled;
+                if (disabled) {
+                    btn.style.opacity = '0.6';
+                    btn.style.cursor = 'not-allowed';
+                } else {
+                    btn.style.opacity = '';
+                    btn.style.cursor = '';
+                }
+            });
+        }
+
+        async function handlePaymentAction(button) {
+            const action = button.dataset.action;
+            const url = button.dataset.url;
+            const orderNumber = button.dataset.orderNumber;
+
+            hideError();
+            setAllButtonsDisabled(true);
+            setButtonLoading(button, true);
+
+            try {
+                const csrfToken = getCsrfToken();
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    credentials: 'same-origin'
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || `HTTP error! status: ${response.status}`);
+                }
+
+                if (data.status === 'success') {
+                    // Successful response - redirect to the provided URL
+                    window.location.href = data.redirect_url;
+                } else {
+                    // Error response from server
+                    throw new Error(data.message || 'Payment processing failed');
+                }
+            } catch (error) {
+                console.error('Payment error:', error);
+                showError(error.message || 'An error occurred during payment processing. Please try again.');
+                setButtonLoading(button, false);
+                setAllButtonsDisabled(false);
+            }
+        }
+
+        // Attach event listeners to payment buttons
+        document.querySelectorAll('.payment-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                handlePaymentAction(this);
             });
         });
     </script>
